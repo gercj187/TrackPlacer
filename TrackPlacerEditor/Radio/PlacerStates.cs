@@ -16,7 +16,7 @@ namespace TrackPlacer.Radio
 	internal sealed class IdleState : AStateBehaviour
 	{
 		public IdleState(string? message = null) : base(new CommsRadioState(
-			titleText: Tr.T("Gleisbau", "Track building"),
+			titleText: BridgeSession.Active ? Tr.T("Brücke (Viadukt)", "Bridge (viaduct)") : Tr.T("Gleisbau", "Track building"),
 			contentText: message ?? Tr.T("Klick = Start · Rad = Menü", "Click = start · Wheel = menu"),
 			actionText: Tr.Act("START"),
 			buttonBehaviour: ButtonBehaviourType.Override))
@@ -32,7 +32,7 @@ namespace TrackPlacer.Radio
 		{
 			if (action != InputAction.Activate) return PlacerMenu.Return(); // Mausrad = zurück ins Menü
 			utility.PlaySound(VanillaSoundCommsRadio.ModeEnter);
-			return TrackTypes.OptionCount > 1 ? (AStateBehaviour)new TrackTypeState() : new PickPointState(null, null, 0f);
+			return TrackTypes.OptionCount > 1 && !BridgeSession.Active ? (AStateBehaviour)new TrackTypeState() : new PickPointState(null, null, 0f);
 		}
 	}
 
@@ -75,6 +75,27 @@ namespace TrackPlacer.Radio
 		private readonly float aGround;
 		private float nextTextUpdate;
 
+		/// <summary>Feste Länge für Punkt B (0 = frei). Gerades Stück in Richtung des eingerasteten Gleises bzw. des Lasers.</summary>
+		private static readonly float[] Lengths = { 0f, 5f, 10f, 15f, 25f, 50f, 100f };
+		private static int s_lengthIdx;
+		public static float FixedLength => Lengths[s_lengthIdx];
+
+		/// <summary>Punkt B: frei (Laser/Einrasten) oder bei fester Länge exakt gerade ab A.</summary>
+		private bool EffectiveB(out Vector3 b, out TrackEnd? bSnap)
+		{
+			b = default; bSnap = null;
+			if (!a.HasValue || !PlacerSession.Hit.HasValue) return false;
+			Vector3 hit = PlacerSession.Hit.Value;
+			if (FixedLength <= 0f) { b = hit; bSnap = PlacerSession.HitSnap; return true; }
+			Vector2 dir = aSnap.HasValue ? aSnap.Value.outward : new Vector2(hit.x - a.Value.x, hit.z - a.Value.z);
+			if (dir.sqrMagnitude < 1e-6f) return false;
+			dir.Normalize();
+			// Steigung des eingerasteten Gleises fortsetzen, sonst waagerecht
+			float g = aSnap.HasValue ? (TrackEnds.OutwardGrade(aSnap.Value) ?? 0f) : 0f;
+			b = new Vector3(a.Value.x + dir.x * FixedLength, a.Value.y + g * FixedLength, a.Value.z + dir.y * FixedLength);
+			return true;
+		}
+
 		public PickPointState(Vector3? a, TrackEnd? aSnap, float aGround, string? content = null) : base(new CommsRadioState(
 			titleText: a == null ? Tr.T("Punkt A", "Point A") : Tr.T("Punkt B", "Point B"),
 			contentText: content ?? (a == null ? Tr.T("Laser auf Boden/Gleisende\nKlick = A setzen", "Aim at ground/track end\nClick = set A") : Tr.T("Zum Ende laufen\nKlick = B setzen", "Walk to the end\nClick = set B")),
@@ -96,11 +117,11 @@ namespace TrackPlacer.Radio
 		{
 			PlacerSession.UpdateHit(utility.SignalOrigin, allowSnap: true);
 
-			if (a.HasValue && PlacerSession.Hit.HasValue)
+			if (a.HasValue && EffectiveB(out var eb, out var ebSnap))
 			{
-				var preview = MakeDraft(a.Value, aSnap, PlacerSession.Hit.Value, PlacerSession.HitSnap);
+				var preview = MakeDraft(a.Value, aSnap, eb, ebSnap);
 				if (preview != null) PlacerSession.ShowDraft(preview);
-				else PlacerSession.ShowStraight(a.Value, PlacerSession.Hit.Value);
+				else PlacerSession.ShowStraight(a.Value, eb);
 			}
 
 			if (Time.unscaledTime < nextTextUpdate) return this;
@@ -113,14 +134,19 @@ namespace TrackPlacer.Radio
 		{
 			Vector2? dirA = aSnap?.outward;
 			Vector2? dirB = bSnap.HasValue ? -bSnap.Value.outward : (Vector2?)null;
-			return TrackDraft.Create(a, dirA, b, dirB);
+			// Steigung der Nachbargleise übernehmen: am Stoß entsteht kein Knick (Höhenverlauf als glatte Kurve)
+			float? gA = aSnap.HasValue ? TrackEnds.OutwardGrade(aSnap.Value) : null;
+			float? gB = bSnap.HasValue ? -TrackEnds.OutwardGrade(bSnap.Value) : null;
+			var d = TrackDraft.Create(a, dirA, b, dirB, gA, gB);
+			return d != null ? TrackEditSession.ApplyDefaults(d) : null;
 		}
 
 		private string BuildText()
 		{
 			if (!PlacerSession.Hit.HasValue) return Tr.T("Kein Ziel\nKlick = Abbruch", "No target\nClick = cancel");
 			string snap = PlacerSession.HitSnap.HasValue
-				? (PlacerSession.HitSnap.Value.turntable != null ? Tr.T("Rastet ein: Drehscheibe", "Snaps to: turntable")
+				? (PlacerSession.HitSnap.Value.track == null && PlacerSession.HitSnap.Value.turntable == null ? Tr.T("Rastet ein: Brückenende", "Snaps to: bridge end")
+					: PlacerSession.HitSnap.Value.turntable != null ? Tr.T("Rastet ein: Drehscheibe", "Snaps to: turntable")
 					: PlacerSession.HitSnap.Value.IsVanilla ? Tr.T("Rastet ein: Spielgleis", "Snaps to: game track") : Tr.T("Rastet ein: eigenes Gleis", "Snaps to: own track"))
 				: "";
 			if (!a.HasValue)
@@ -131,15 +157,26 @@ namespace TrackPlacer.Radio
 				return snap + h + Tr.T("\nKlick = A setzen", "\nClick = set A");
 			}
 
+			if (FixedLength > 0f)
+				return Tr.T($"Gerades Stück {Fmt.M(FixedLength, 0)} m\nMausrad = Länge (frei/5/10/…)\nKlick = B setzen", $"Straight piece {Fmt.M(FixedLength, 0)} m\nWheel = length (free/5/10/…)\nClick = set B");
 			var draft = MakeDraft(a.Value, aSnap, PlacerSession.Hit.Value, PlacerSession.HitSnap);
 			if (draft == null) return Tr.T("Ziel liegt hinter dem\nGleisende – weiter vorne", "Target is behind the\ntrack end – aim further ahead");
 			string first = snap != "" ? snap : Tr.T($"Länge {Fmt.M(draft.arc.length)} m", $"Length {Fmt.M(draft.arc.length)} m");
-			return Tr.T($"{first}\nSteigung {Fmt.M(draft.arc.gradePermille, 0)} ‰", $"{first}\nGrade {Fmt.M(draft.arc.gradePermille, 0)} ‰");
+			return Tr.T($"{first}\nSteigung {Fmt.M(draft.arc.gradePermille, 0)} ‰ · Rad = feste Länge", $"{first}\nGrade {Fmt.M(draft.arc.gradePermille, 0)} ‰ · wheel = fixed length");
 		}
 
 		public override AStateBehaviour OnAction(CommsRadioUtility utility, InputAction action)
 		{
-			if (action != InputAction.Activate) return new PickPointState(a, aSnap, aGround);
+			if (action != InputAction.Activate)
+			{
+				// Bei Punkt B: Mausrad wählt eine feste Länge (gerades Stück, z. B. für parallele Bahnhofsgleise)
+				if (a.HasValue)
+				{
+					int n = Lengths.Length;
+					s_lengthIdx = (s_lengthIdx + (action == InputAction.Down ? 1 : n - 1)) % n;
+				}
+				return new PickPointState(a, aSnap, aGround);
+			}
 
 			if (!PlacerSession.Hit.HasValue)
 			{
@@ -149,7 +186,8 @@ namespace TrackPlacer.Radio
 
 			Vector3 hit = PlacerSession.Hit.Value;
 			TrackEnd? snap = PlacerSession.HitSnap;
-			float ground = snap.HasValue ? hit.y : hit.y - Main.Settings.heightOffset;
+			if (a.HasValue && FixedLength > 0f && EffectiveB(out var fb, out var fbSnap)) { hit = fb; snap = fbSnap; }
+			float ground = snap.HasValue ? hit.y : (a.HasValue && FixedLength > 0f ? PlacerSession.GroundBelow(hit) : hit.y - Main.Settings.heightOffset);
 
 			if (!a.HasValue)
 			{
@@ -171,6 +209,7 @@ namespace TrackPlacer.Radio
 
 			utility.PlaySound(VanillaSoundCommsRadio.Confirm);
 			var p = new HeightState.Points(a.Value, aSnap, aGround, hit, snap, ground);
+			// Reihenfolge: A, B, Höhe A, Höhe B, Bogen, Kippen (Hügel/Wanne über das Bestätigen-Menü; Brücke ohne Kippen)
 			return HeightState.Next(p, editingB: false);
 		}
 
@@ -255,6 +294,8 @@ namespace TrackPlacer.Radio
 			var d = PickPointState.MakeDraft(p.a, p.aSnap, p.b, p.bSnap);
 			return d != null ? (AStateBehaviour)new BendState(d) : new IdleState(Tr.T("Geometrie ungültig", "Invalid geometry"));
 		}
+
+		public override void OnLeave(CommsRadioUtility utility, AStateBehaviour? next) => TrackEditSession.CheckLeave(next);
 	}
 
 	/// <summary>Bogen mit dem Mausrad einstellen. Klick = weiter zum Bestätigen.</summary>
@@ -284,7 +325,8 @@ namespace TrackPlacer.Radio
 			{
 				case InputAction.Activate:
 					utility.PlaySound(VanillaSoundCommsRadio.Confirm);
-					return new ConfirmState(draft, 0);
+					if (BridgeSession.Active) return new ConfirmState(draft, 0);
+					return new CantState(draft); // weiter: Kippen → Bestätigen
 				case InputAction.Up:
 				case InputAction.Down:
 					float dir = (action == InputAction.Up ? 1f : -1f) * (Main.Settings.invertScroll ? -1f : 1f);
@@ -293,24 +335,50 @@ namespace TrackPlacer.Radio
 					return new BendState(draft);
 			}
 		}
+
+		public override void OnLeave(CommsRadioUtility utility, AStateBehaviour? next) => TrackEditSession.CheckLeave(next);
 	}
 
-	/// <summary>Bestätigen: Bauen / Weiter biegen / Verwerfen (Mausrad wählt).</summary>
+	/// <summary>Bestätigen: Bauen / Biegen / Kuppe-Wanne / Überhöhung / Verwerfen (Mausrad wählt).</summary>
 	internal sealed class ConfirmState : AStateBehaviour
 	{
-		private static readonly string[] Options = { "BAUEN", "BIEGEN", "VERWERFEN" };
+		private static readonly string[] Options = { "BAUEN", "BIEGEN", "HÜGEL", "KIPPEN", "VERWERFEN" };
+		public static int IndexOf(string key) => System.Array.IndexOf(Options, key);
+
+		private static string ActionKey(int selected)
+		{
+			string k = Options[selected];
+			if (k == "BAUEN" && TrackEditSession.Active) return "ÜBERNEHMEN";
+			return k;
+		}
 
 		private readonly TrackDraft draft;
 		private readonly int selected;
 
+		private static string Extras(TrackDraft d)
+		{
+			var parts = new System.Collections.Generic.List<string>();
+			if (Mathf.Abs(d.bump) >= 0.005f) parts.Add(d.bump > 0 ? Tr.T($"Hügel +{Fmt.M(d.bump, 2)} m", $"Hill +{Fmt.M(d.bump, 2)} m") : Tr.T($"Wanne {Fmt.M(d.bump, 2)} m", $"Dip {Fmt.M(d.bump, 2)} m"));
+			if (d.cantMm >= 0.5f) parts.Add(Tr.T($"Überhöhung {Fmt.M(d.cantMm, 0)} mm", $"Cant {Fmt.M(d.cantMm, 0)} mm"));
+			if (ParallelTrack.LayMode != 0 && !TrackEditSession.Active) parts.Add(Tr.T($"{ParallelTrack.LayModeLabel}, {Fmt.M(ParallelTrack.Distance, 2)} m", $"{ParallelTrack.LayModeLabel}, {Fmt.M(ParallelTrack.Distance, 2)} m"));
+			return parts.Count > 0 ? "\n" + string.Join(" · ", parts) : "";
+		}
+
 		public ConfirmState(TrackDraft draft, int selected) : base(new CommsRadioState(
-			titleText: Tr.T("Gleis fertig?", "Track done?"),
-			contentText: Tr.T($"{TrackTypes.CurrentLabel}, {Fmt.M(draft.arc.length, 0)} m\nMausrad = Auswahl", $"{TrackTypes.CurrentLabel}, {Fmt.M(draft.arc.length, 0)} m\nWheel = select"),
-			actionText: Tr.Act(Options[selected]),
+			titleText: TrackEditSession.Active ? Tr.T("Änderung fertig?", "Change done?") : BridgeSession.Active ? Tr.T("Brücke fertig?", "Bridge done?") : Tr.T("Gleis fertig?", "Track done?"),
+			contentText: (BridgeSession.Active ? Tr.T($"Viadukt, {Fmt.M(draft.arc.length, 0)} m ({Mathf.Max(1, Mathf.RoundToInt(draft.arc.length / 22.9f))} Bögen)", $"Viaduct, {Fmt.M(draft.arc.length, 0)} m ({Mathf.Max(1, Mathf.RoundToInt(draft.arc.length / 22.9f))} arches)")
+				: $"{TrackEditSession.TypeLabel}, {Fmt.M(draft.arc.length, 0)} m") + Extras(draft) + Tr.T("\nMausrad = Auswahl", "\nWheel = select"),
+			actionText: Tr.Act(ActionKey(selected)),
 			buttonBehaviour: ButtonBehaviourType.Override))
 		{
 			this.draft = draft;
 			this.selected = selected;
+		}
+
+		public override void OnEnter(CommsRadioUtility utility, AStateBehaviour? previous)
+		{
+			PlacerSession.HideCursor();
+			PlacerSession.ShowDraft(draft);
 		}
 
 		public override AStateBehaviour OnAction(CommsRadioUtility utility, InputAction action)
@@ -324,25 +392,62 @@ namespace TrackPlacer.Radio
 			switch (selected)
 			{
 				case 0:
+					if (TrackEditSession.Active)
+					{
+						bool okEdit = TrackEditSession.Commit(draft, out string editError);
+						utility.PlaySound(okEdit ? VanillaSoundCommsRadio.Confirm : VanillaSoundCommsRadio.Warning);
+						return new TrackChangePickState(null, okEdit ? Tr.T("Gleis geändert", "Track changed") : Tr.T("Fehlgeschlagen:\n", "Failed:\n") + Trim(editError));
+					}
+					if (BridgeSession.Active)
+					{
+						bool okB = BridgeSession.Build(draft, out string bErr);
+						utility.PlaySound(okB ? VanillaSoundCommsRadio.Confirm : VanillaSoundCommsRadio.Warning);
+						return new IdleState(okB ? Tr.T($"Brücke gebaut, {Fmt.M(draft.arc.length, 0)} m\nKlick = nächste", $"Bridge built, {Fmt.M(draft.arc.length, 0)} m\nClick = next") : Tr.T("Fehlgeschlagen:\n", "Failed:\n") + Trim(bErr));
+					}
 					var type = TrackTypes.Current;
 					var saved = LayoutStore.Add(draft.Start, draft.End, draft.arc, type?.RailName ?? "", type?.BaseName ?? "",
 						TrackTypes.CoverSelected ? "crossing" : "", type?.StyleId ?? "ballast", type?.age ?? -1f);
+					TrackEditSession.StoreShape(saved, draft);
+					LayoutStore.SaveQuiet();
 					bool built = TrackBuilder.Build(saved, out string error);
+					// Zusatzgleise (zweigleisig): gleicher Typ, gleiche Überhöhung, seitlich versetzt
+					int extras = 0;
+					foreach (var ex in ParallelTrack.Extras(draft))
+					{
+						var et = LayoutStore.Add(ex.anchors[0].position, ex.anchors[ex.anchors.Count - 1].position, ex, type?.RailName ?? "", type?.BaseName ?? "",
+							TrackTypes.CoverSelected ? "crossing" : "", type?.StyleId ?? "ballast", type?.age ?? -1f);
+						et.cantMm = saved.cantMm;
+						LayoutStore.SaveQuiet();
+						if (TrackBuilder.Build(et, out string exErr)) extras++;
+						else Main.Log($"Zusatzgleis {et.id}: {exErr}");
+					}
 					PlacerSession.RebuildSaved();
 					if (built)
 					{
 						utility.PlaySound(VanillaSoundCommsRadio.Confirm);
-						return new IdleState(Tr.T($"Gebaut, {Fmt.M(draft.arc.length, 0)} m\nKlick = nächstes Gleis", $"Built, {Fmt.M(draft.arc.length, 0)} m\nClick = next track"));
+						string plus = extras > 0 ? Tr.T($" + {extras} parallel", $" + {extras} parallel") : "";
+						return new IdleState(Tr.T($"Gebaut, {Fmt.M(draft.arc.length, 0)} m{plus}\nKlick = nächstes Gleis", $"Built, {Fmt.M(draft.arc.length, 0)} m{plus}\nClick = next track"));
 					}
 					utility.PlaySound(VanillaSoundCommsRadio.Warning);
 					return new IdleState(Tr.T("Gespeichert, Bau fehlgeschl.\n", "Saved, build failed\n") + Trim(error));
 				case 1:
 					return new BendState(draft);
+				case 2:
+					return new VerticalState(draft);
+				case 3:
+					return new CantState(draft);
 				default:
 					utility.PlaySound(VanillaSoundCommsRadio.Cancel);
+					if (TrackEditSession.Active)
+					{
+						TrackEditSession.Cancel();
+						return new TrackChangePickState(null, Tr.T("Unverändert", "Unchanged"));
+					}
 					return new IdleState();
 			}
 		}
+
+		public override void OnLeave(CommsRadioUtility utility, AStateBehaviour? next) => TrackEditSession.CheckLeave(next);
 
 		internal static string Trim(string s) => s.Length > 26 ? s.Substring(0, 26) : s;
 	}

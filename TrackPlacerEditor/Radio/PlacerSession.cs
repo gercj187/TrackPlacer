@@ -85,6 +85,18 @@ namespace TrackPlacer.Radio
 				}
 			}
 
+			// Beim Brückenbau zuerst an Brückenenden einrasten (Brücke aus mehreren Bögen)
+			if (Hit.HasValue && allowSnap && BridgeSession.Active && Main.Settings.snapRadius > 0f
+			    && BridgeBuilder.FindEndSnap(Hit.Value, Main.Settings.snapRadius * 2f, out TrackEnd bend))
+			{
+				HitSnap = bend;
+				SnapHeightAboveGround = bend.position.y - Hit.Value.y;
+				Hit = bend.position;
+				Cursor.SetColor(ColorSnap);
+				Cursor.Show(bend.position);
+				return;
+			}
+
 			if (Hit.HasValue && allowSnap && Main.Settings.snapRadius > 0f
 			    && TrackEnds.FindSnap(Hit.Value, Main.Settings.snapRadius, out TrackEnd end))
 			{
@@ -135,6 +147,82 @@ namespace TrackPlacer.Radio
 			MarkerB.Show(draft.End);
 			Edit.SetColor(draft.IsTight(Main.Settings.minRadius) ? ColorTight : ColorEdit);
 			Edit.SetAnchors(draft.arc.anchors);
+			var extras = ParallelTrack.Extras(draft);
+			ShowExtras(extras);
+			ShowCant(draft, extras);
+		}
+
+		private static readonly List<TrackPreview> s_rails = new List<TrackPreview>();
+
+		/// <summary>Überhöhung sichtbar machen: beide Schienen als Linien, die äußere entsprechend höher (auch für Zusatzgleise).</summary>
+		private static void ShowCant(TrackDraft draft, List<ArcResult> extras)
+		{
+			var lines = new List<List<Vector3>>();
+			if (draft.cantMm >= 0.5f)
+			{
+				var all = new List<List<Anchor>> { draft.arc.anchors };
+				foreach (var e in extras) all.Add(e.anchors);
+				foreach (var an in all)
+				{
+					var tangents = new List<Vector3>();
+					var pts = ArcBuilder.Sample(an, 0.5f, tangents);
+					var l = new List<Vector3>(); var r = new List<Vector3>();
+					CantBuilder.PreviewRails(pts, tangents, draft.cantMm, l, r);
+					if (l.Count > 1) { lines.Add(l); lines.Add(r); }
+				}
+			}
+			while (s_rails.Count < lines.Count) s_rails.Add(TrackPreview.Create("Schiene " + s_rails.Count, ColorSnap, 0.05f));
+			for (int i = 0; i < s_rails.Count; i++)
+			{
+				if (s_rails[i] == null) { if (i >= lines.Count) continue; s_rails[i] = TrackPreview.Create("Schiene " + i, ColorSnap, 0.05f); }
+				if (i < lines.Count) s_rails[i].SetLine(lines[i]); else s_rails[i].Clear();
+			}
+		}
+
+		private static readonly List<TrackPreview> s_extras = new List<TrackPreview>();
+
+		/// <summary>Vorschau der Zusatzgleise beim zweigleisigen Verlegen.</summary>
+		private static void ShowExtras(List<ArcResult> arcs)
+		{
+			while (s_extras.Count < arcs.Count) s_extras.Add(TrackPreview.Create("Zusatzgleis " + s_extras.Count, ColorEdit, 0.08f));
+			for (int i = 0; i < s_extras.Count; i++)
+			{
+				if (s_extras[i] == null)
+				{
+					if (i >= arcs.Count) continue;
+					s_extras[i] = TrackPreview.Create("Zusatzgleis " + i, ColorEdit, 0.08f); // nach Weltwechsel neu
+				}
+				if (i < arcs.Count)
+				{
+					s_extras[i].SetColor(arcs[i].radius < Main.Settings.minRadius ? ColorTight : ColorEdit);
+					s_extras[i].SetAnchors(arcs[i].anchors);
+				}
+				else s_extras[i].Clear();
+			}
+		}
+
+		/// <summary>Beliebige Ankerkette als Bearbeitungs-Vorschau (z. B. Parallelgleis).</summary>
+		public static void ShowAnchors(List<Anchor> anchors, bool tight)
+		{
+			if (anchors.Count == 0) { ClearEdit(); return; }
+			MarkerA.Show(anchors[0].position);
+			MarkerB.Show(anchors[anchors.Count - 1].position);
+			Edit.SetColor(tight ? ColorTight : ColorEdit);
+			Edit.SetAnchors(anchors);
+		}
+
+		/// <summary>Bodenhöhe (statisch) unter einem Punkt, ohne Fahrzeuge. Fallback: Punkt minus Gleishöhe.</summary>
+		public static float GroundBelow(Vector3 staticPos)
+		{
+			Vector3 origin = staticPos + WorldMover.currentMove + Vector3.up * 0.3f;
+			var hits = Physics.RaycastAll(origin, Vector3.down, 60f, ~0, QueryTriggerInteraction.Ignore);
+			System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+			foreach (var h in hits)
+			{
+				if (h.collider.GetComponentInParent<TrainCar>() != null) continue;
+				return h.point.y - WorldMover.currentMove.y;
+			}
+			return staticPos.y - Main.Settings.heightOffset;
 		}
 
 		public static void ClearEdit()
@@ -144,6 +232,8 @@ namespace TrackPlacer.Radio
 			if (s_edit2 != null) s_edit2.Clear();
 			if (s_markerA != null) s_markerA.Hide();
 			if (s_markerB != null) s_markerB.Hide();
+			foreach (var x in s_extras) if (x != null) x.Clear();
+			foreach (var x in s_rails) if (x != null) x.Clear();
 		}
 
 		// ---------- Entfernen: Gleis unter dem Laser finden ----------

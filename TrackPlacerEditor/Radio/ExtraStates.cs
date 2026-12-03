@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using CommsRadioAPI;
 using DV;
 using TrackPlacer.Data;
@@ -325,29 +326,7 @@ namespace TrackPlacer.Radio
 	// Klick = setzen → Menü (Drehen, Höhe, Verschieben, Entfernen). Eigenen Klon anzielen = Menü.
 	// ======================================================================
 
-	internal sealed class CloneIdleState : AStateBehaviour
-	{
-		public CloneIdleState(string? message = null) : base(new CommsRadioState(
-			titleText: Tr.T("Objekt klonen", "Clone object"),
-			contentText: message ?? Tr.T("Objekt anzielen und kopieren\nKlick = Start · Rad = Menü", "Aim at an object and copy it\nClick = start · Wheel = menu"),
-			actionText: Tr.Act("START"),
-			buttonBehaviour: ButtonBehaviourType.Override))
-		{ }
-
-		public override void OnEnter(CommsRadioUtility utility, AStateBehaviour? previous)
-		{
-			PlacerSession.ShowHighlight(null);
-			PlacerSession.HideCursor();
-			CloneBuilder.HidePreview();
-		}
-
-		public override AStateBehaviour OnAction(CommsRadioUtility utility, InputAction action)
-		{
-			if (action != InputAction.Activate) return PlacerMenu.Return(); // Mausrad = zurück ins Menü
-			utility.PlaySound(VanillaSoundCommsRadio.ModeEnter);
-			return new ClonePickState(null, null, 0, null);
-		}
-	}
+	// CloneIdleState (Auswahl Sofort / Ablage-Slot 1–10) steht in CloneSlots.cs.
 
 	internal sealed class ClonePickState : AStateBehaviour
 	{
@@ -355,33 +334,34 @@ namespace TrackPlacer.Radio
 		private readonly List<GameObject>? chain;
 		private readonly int level;
 		private readonly PlacedClone? own;
+		private readonly int storeSlot; // > 0: Objekt in diesen Ablage-Slot legen statt kopieren
 
-		public ClonePickState(Transform? hit, List<GameObject>? chain, int level, PlacedClone? own) : base(new CommsRadioState(
-			titleText: Tr.T("Objekt klonen", "Clone object"),
-			contentText: own != null ? Tr.T($"Eigener Klon: {own.srcName}\nKlick = bearbeiten", $"Own clone: {own.srcName}\nClick = edit")
+		public ClonePickState(Transform? hit, List<GameObject>? chain, int level, PlacedClone? own, int storeSlot = 0) : base(new CommsRadioState(
+			titleText: storeSlot > 0 ? Tr.T($"In Ablage {storeSlot}/{CloneSlots.Count}", $"Into slot {storeSlot}/{CloneSlots.Count}") : Tr.T("Objekt klonen", "Clone object"),
+			contentText: own != null ? (storeSlot > 0 ? Tr.T($"Eigener Klon: {own.srcName}\nKlick = Original ablegen", $"Own clone: {own.srcName}\nClick = store its original") : Tr.T($"Eigener Klon: {own.srcName}\nKlick = bearbeiten", $"Own clone: {own.srcName}\nClick = edit"))
 				: chain == null || chain.Count == 0 ? Tr.T("Laser auf ein Objekt\nKlick ins Leere = Abbruch", "Aim at an object\nClick on nothing = cancel")
-				: Tr.T($"{ObjectDisabler.Label(chain[Mathf.Clamp(level, 0, chain.Count - 1)])}\nEbene {level + 1}/{chain.Count} (Mausrad)\nKlick = kopieren", $"{ObjectDisabler.Label(chain[Mathf.Clamp(level, 0, chain.Count - 1)])}\nLevel {level + 1}/{chain.Count} (wheel)\nClick = copy"),
-			actionText: Tr.Act(own != null ? "BEARBEITEN" : chain != null && chain.Count > 0 ? "KOPIEREN" : "ZIELEN"),
+				: Tr.T($"{ObjectDisabler.Label(chain[Mathf.Clamp(level, 0, chain.Count - 1)])}\nEbene {level + 1}/{chain.Count} (Mausrad)\nKlick = " + (storeSlot > 0 ? "ablegen" : "kopieren"), $"{ObjectDisabler.Label(chain[Mathf.Clamp(level, 0, chain.Count - 1)])}\nLevel {level + 1}/{chain.Count} (wheel)\nClick = " + (storeSlot > 0 ? "store" : "copy")),
+			actionText: Tr.Act(storeSlot > 0 && (own != null || chain != null && chain.Count > 0) ? "ABLEGEN" : own != null ? "BEARBEITEN" : chain != null && chain.Count > 0 ? "KOPIEREN" : "ZIELEN"),
 			buttonBehaviour: ButtonBehaviourType.Override))
 		{
-			this.hit = hit; this.chain = chain; this.level = level; this.own = own;
+			this.hit = hit; this.chain = chain; this.level = level; this.own = own; this.storeSlot = storeSlot;
 		}
 
 		public override AStateBehaviour OnUpdate(CommsRadioUtility utility)
 		{
 			var h = RadioRay.HitTransform(utility.SignalOrigin, out _);
 			if (h == hit) return this;
-			if (h == null) { PlacerSession.ShowHighlight(null); return new ClonePickState(null, null, 0, null); }
+			if (h == null) { PlacerSession.ShowHighlight(null); return new ClonePickState(null, null, 0, null, storeSlot); }
 			var c = CloneBuilder.CloneOf(h);
 			if (c != null)
 			{
 				if (CloneBuilder.Built.TryGetValue(c.id, out var go) && go != null) PlacerSession.HighlightOutline(ObjectDisabler.WireBox(go));
-				return new ClonePickState(h, null, 0, c);
+				return new ClonePickState(h, null, 0, c, storeSlot);
 			}
 			var newChain = ObjectDisabler.CandidateChain(h, out int def, skipColliderOnly: true); // Klonen: ohne Größenlimit, keine reinen Collider
 			if (newChain.Count > 0) PlacerSession.HighlightOutline(ObjectDisabler.WireBox(newChain[def]));
 			else PlacerSession.ShowHighlight(null);
-			return new ClonePickState(h, newChain, def, null);
+			return new ClonePickState(h, newChain, def, null, storeSlot);
 		}
 
 		public override AStateBehaviour OnAction(CommsRadioUtility utility, InputAction action)
@@ -391,7 +371,26 @@ namespace TrackPlacer.Radio
 				if (chain == null || chain.Count == 0) return this;
 				int l = Mathf.Clamp(level + (action == InputAction.Up ? 1 : -1), 0, chain.Count - 1);
 				PlacerSession.HighlightOutline(ObjectDisabler.WireBox(chain[l]));
-				return new ClonePickState(hit, chain, l, null);
+				return new ClonePickState(hit, chain, l, null, storeSlot);
+			}
+			if (storeSlot > 0)
+			{
+				if (own != null)
+				{
+					// Eigener Klon angezielt: dessen Original ablegen (Klon selbst ist keine gültige Quelle)
+					var osrc = CloneBuilder.Source(own);
+					if (osrc == null) { utility.PlaySound(VanillaSoundCommsRadio.Warning); return new CloneIdleState(storeSlot, Tr.T("Original nicht geladen", "Original not loaded")); }
+					CloneSlots.Store(storeSlot, osrc, own.srcParentPath, own.srcName, own.SrcPosition);
+				}
+				else if (chain != null && chain.Count > 0)
+				{
+					var s = chain[Mathf.Clamp(level, 0, chain.Count - 1)];
+					CloneSlots.Store(storeSlot, s, CloneHelper.PathOf(s.transform.parent), s.name, s.transform.position - GameAccess.OriginShift);
+				}
+				else { utility.PlaySound(VanillaSoundCommsRadio.Cancel); return new CloneIdleState(storeSlot, null); }
+				utility.PlaySound(VanillaSoundCommsRadio.Confirm);
+				PlacerSession.ShowHighlight(null);
+				return new CloneIdleState(storeSlot, Tr.T("Abgelegt", "Stored"));
 			}
 			if (own != null) { utility.PlaySound(VanillaSoundCommsRadio.Confirm); return new CloneEditState(own, 0); }
 			if (chain == null || chain.Count == 0) { utility.PlaySound(VanillaSoundCommsRadio.Cancel); return new CloneIdleState(); }
@@ -431,14 +430,15 @@ namespace TrackPlacer.Radio
 		private readonly float yaw;
 		private readonly PlacedClone? existing;
 		private readonly float lift;
+		private readonly CloneSlot? slot; // Quelle stammt aus der Ablage (evtl. Vorlage) → Herkunftsdaten aus dem Slot
 
-		public ClonePlaceState(GameObject source, float yaw, PlacedClone? existing, float lift = float.NaN) : base(new CommsRadioState(
+		public ClonePlaceState(GameObject source, float yaw, PlacedClone? existing, float lift = float.NaN, CloneSlot? slot = null) : base(new CommsRadioState(
 			titleText: existing != null ? Tr.T("Klon verschieben", "Move clone") : Tr.T("Klon setzen", "Place clone"),
 			contentText: Tr.T($"Laser auf Zielort\nMausrad = drehen ({Fmt.M(yaw, 0)}°)\nKlick = setzen", $"Aim at the target spot\nWheel = rotate ({Fmt.M(yaw, 0)}°)\nClick = place"),
 			actionText: Tr.Act("SETZEN"),
 			buttonBehaviour: ButtonBehaviourType.Override))
 		{
-			this.source = source; this.yaw = yaw; this.existing = existing;
+			this.source = source; this.yaw = yaw; this.existing = existing; this.slot = slot;
 			this.lift = float.IsNaN(lift) ? CloneBuilder.PivotAboveBottom(source) : lift;
 		}
 
@@ -459,7 +459,7 @@ namespace TrackPlacer.Radio
 			if (action == InputAction.Up || action == InputAction.Down)
 			{
 				float step = PlacerSession.NextAngleStep() * (action == InputAction.Up ? 1f : -1f);
-				return new ClonePlaceState(source, Mathf.Repeat(yaw + step, 360f), existing, lift);
+				return new ClonePlaceState(source, Mathf.Repeat(yaw + step, 360f), existing, lift, slot);
 			}
 			var pivot = Pivot;
 			if (!pivot.HasValue || source == null) { utility.PlaySound(VanillaSoundCommsRadio.Cancel); return new CloneIdleState(); }
@@ -476,9 +476,9 @@ namespace TrackPlacer.Radio
 
 			var c = new PlacedClone
 			{
-				srcParentPath = CloneHelper.PathOf(source.transform.parent),
-				srcName = source.name,
-				srcPosition = PlacedTrack.FromVec(source.transform.position - GameAccess.OriginShift),
+				srcParentPath = slot != null ? slot.srcParentPath : CloneHelper.PathOf(source.transform.parent),
+				srcName = slot != null ? slot.srcName : source.name,
+				srcPosition = slot != null ? (float[])slot.srcPosition.Clone() : PlacedTrack.FromVec(source.transform.position - GameAccess.OriginShift),
 				position = PlacedTrack.FromVec(pivot.Value),
 				yaw = (float)System.Math.Round(yaw, 2),
 			};
@@ -728,15 +728,11 @@ namespace TrackPlacer.Radio
 			if (Time.unscaledTime < nextScan) return this;
 			nextScan = Time.unscaledTime + 0.25f; // Suche nicht jeden Frame
 			var h = RadioRay.HitTransform(utility.SignalOrigin, out float dist);
-			LocoResourceModule? m = null; string? id = null; GameObject? r = null;
-			if (h != null)
-			{
-				Vector3 p = utility.SignalOrigin.position + utility.SignalOrigin.forward * dist - GameAccess.OriginShift;
-				(m, id) = PitstopEditor.FindNear(p, h, 2.5f);
-				r = PitstopEditor.RootOf(h) ?? (m != null ? PitstopEditor.RootOf(m.transform) : null);
-			}
+			// Modul nur, wenn der Laser seine eigene Box trifft (so groß wie das Modul, kein Fangradius)
+			var (m, id) = PitstopEditor.PickModule(new Ray(utility.SignalOrigin.position, utility.SignalOrigin.forward), h, dist);
+			GameObject? r = m != null ? PitstopEditor.RootOf(m.transform) : h != null ? PitstopEditor.RootOf(h) : null;
 			if (m == module && id == disabledId && r == root) return this;
-			if (m != null && m.gameObject.activeInHierarchy) PlacerSession.HighlightOutline(ObjectDisabler.WireBox(m.gameObject));
+			if (m != null) PlacerSession.HighlightOutline(PitstopEditor.Outline(m)); // auch abgeschaltete Module
 			else if (r != null) PlacerSession.HighlightOutline(ObjectDisabler.WireBox(r));
 			else PlacerSession.ShowHighlight(null);
 			return new PitstopPickState(m, id, r);
@@ -883,7 +879,7 @@ namespace TrackPlacer.Radio
 					module.transform.localEulerAngles = e;
 				}
 				PitstopEditor.SaveTransform(module);
-				PlacerSession.HighlightOutline(ObjectDisabler.WireBox(module.gameObject));
+				PlacerSession.HighlightOutline(PitstopEditor.Outline(module));
 				return new PitstopModuleAdjustState(module, height, root);
 			}
 			PitstopEditor.SaveTransform(module);
@@ -921,7 +917,7 @@ namespace TrackPlacer.Radio
 			if (PlacerSession.GroundHit.HasValue)
 			{
 				module.transform.position = PlacerSession.GroundHit.Value + GameAccess.OriginShift + Vector3.up * lift;
-				PlacerSession.HighlightOutline(ObjectDisabler.WireBox(module.gameObject));
+				PlacerSession.HighlightOutline(PitstopEditor.Outline(module));
 			}
 			return this;
 		}
@@ -941,18 +937,25 @@ namespace TrackPlacer.Radio
 		}
 	}
 
-	/// <summary>Neuer Pitstop: eine der weltweit bereits geladenen Vorlagen wählen → Kopie mit allen Modulen setzen.</summary>
+	/// <summary>
+	/// Neuer Pitstop: bevorzugt die vollständige Spielvorlage (Prefab/Ressource, nicht aus der Welt kopiert),
+	/// dazu alle gerade geladenen Pitstops (nächster zuerst). Mausrad wechselt, Klick = setzen.
+	/// </summary>
 	internal sealed class PitstopNewState : AStateBehaviour
 	{
 		private static List<GameObject> s_roots = new List<GameObject>();
 		private readonly int index;
 
+		private static bool IsTemplate(GameObject r) => !r.scene.IsValid();
+
 		private static string Text(int i)
 		{
-			if (s_roots.Count == 0) return Tr.T("Noch keine Pitstop-Vorlage\naus der Welt geladen\nKlick = zurück", "No pitstop template\nloaded from the world yet\nClick = back");
+			if (s_roots.Count == 0) return Tr.T("Kein Pitstop geladen\nund keine Spielvorlage\nKlick = zurück", "No pitstop loaded\nand no game template\nClick = back");
 			if (i >= s_roots.Count) return Tr.T("Zurück zum Menü\nKlick = zurück", "Back to the menu\nClick = back");
 			var r = s_roots[i];
-			return Tr.T($"Vorlage {i + 1}/{s_roots.Count}: {PitstopEditor.LabelOf(r)}\n{PitstopEditor.ModuleCount(r)} Module (alle an)\nMausrad = andere · Klick = setzen", $"Template {i + 1}/{s_roots.Count}: {PitstopEditor.LabelOf(r)}\n{PitstopEditor.ModuleCount(r)} modules (all on)\nWheel = other · Click = place");
+			string kind = IsTemplate(r) ? Tr.T("Original (Spielvorlage)", "Original (game template)")
+				: Tr.T($"Geladen {i + 1}/{s_roots.Count}", $"Loaded {i + 1}/{s_roots.Count}");
+			return Tr.T($"{kind}: {PitstopEditor.LabelOf(r)}\n{PitstopEditor.ModuleCount(r)} Module (alle an)\nMausrad = andere · Klick = setzen", $"{kind}: {PitstopEditor.LabelOf(r)}\n{PitstopEditor.ModuleCount(r)} modules (all on)\nWheel = other · Click = place");
 		}
 
 		public PitstopNewState(int index, bool refresh = true) : base(new CommsRadioState(
@@ -966,7 +969,21 @@ namespace TrackPlacer.Radio
 
 		private static int Prepare(int index, bool refresh)
 		{
-			if (refresh || s_roots.Count == 0) s_roots = PitstopEditor.VanillaRoots();
+			if (refresh || s_roots.Count == 0)
+			{
+				var all = PitstopEditor.VanillaRoots();
+				s_roots = new List<GameObject>();
+				// 1. vollständige Spielvorlage (meiste Module)
+				var tpl = all.Where(r => r != null && IsTemplate(r) && PitstopEditor.ModuleCount(r) > 0).OrderByDescending(PitstopEditor.ModuleCount).FirstOrDefault();
+				if (tpl != null) s_roots.Add(tpl);
+				// 2. alle gerade in der Szene geladenen Pitstops, nächster zuerst
+				var cam = Camera.main;
+				Vector3 p = cam != null ? cam.transform.position : Vector3.zero;
+				var loaded = all.Where(r => r != null && !IsTemplate(r) && r.scene.isLoaded && PitstopEditor.ModuleCount(r) > 0)
+					.OrderBy(r => (r.transform.position - p).sqrMagnitude).ToList();
+				s_roots.AddRange(loaded);
+				Main.Log($"Neuer Pitstop: Spielvorlage {(tpl != null ? PitstopEditor.LabelOf(tpl) + " (" + PitstopEditor.ModuleCount(tpl) + " Module)" : "keine")}, {loaded.Count} geladene Pitstops – {all.Count} Pitstop-Wurzeln bekannt");
+			}
 			s_roots.RemoveAll(r => r == null);
 			return index;
 		}

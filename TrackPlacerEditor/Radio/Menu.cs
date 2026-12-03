@@ -160,6 +160,22 @@ namespace TrackPlacer.Radio
 
 		public static void Remember(MenuNode node, int index) { s_lastNode = node; s_lastIndex = index; }
 
+		/// <summary>Gleise verlegen; parallel = Zusatzgleis-Modus (0 = einzeln, 1 = zweigleisig rechts …).</summary>
+		private static AStateBehaviour Lay(TrackStyle style, bool cover, int parallel)
+		{
+			BridgeSession.Active = false;
+			if (parallel == 0) { ParallelTrack.LayMode = 0; return new TrackAgeState(style, cover, 0); }
+			// Doppelgleis: Seite des zweiten Gleises merken (Standard rechts), Abstand/Seite vor dem Alter festlegen
+			if (ParallelTrack.LayMode == 0) ParallelTrack.LayMode = 1;
+			return new DoubleSetupState(style, cover, DoubleSetupState.Continue);
+		}
+
+		private static AStateBehaviour StartBridge()
+		{
+			BridgeSession.Active = true;
+			return new PickPointState(null, null, 0f);
+		}
+
 		private static AStateBehaviour StartSwitch(bool covered)
 		{
 			JunctionBuilder.PlaceCovered = covered;
@@ -174,12 +190,21 @@ namespace TrackPlacer.Radio
 		{
 			var root = MenuNode.Sub(Tr.T("3D Editor", "3D Editor"), "editor",
 				MenuNode.Sub(Tr.T("Gleisbau", "Track building"), "tracks",
+					// Zuerst Einzel- oder Doppelgleis, dann die Bauart (gilt bei Doppelgleis für beide Gleise)
 					MenuNode.Sub(Tr.T("Gleise verlegen", "Lay tracks"), "track_lay",
-						MenuNode.Leaf(Tr.T("Schotter", "Ballast"), "ballast", () => new TrackAgeState(TrackStyle.Ballast, false, 0)),
-						MenuNode.Leaf(Tr.T("Schwellen", "Sleepers"), "sleepers", () => new TrackAgeState(TrackStyle.Sleepers, false, 0)),
-						MenuNode.Leaf(Tr.T("Nur Schienen", "Rails only"), "rails", () => new TrackAgeState(TrackStyle.Rails, false, 0)),
-						MenuNode.Leaf(Tr.T("Asphalt", "Asphalt"), "asphalt", () => new TrackAgeState(TrackStyle.Ballast, true, 0))),
+						MenuNode.Sub(Tr.T("Einzelgleis", "Single track"), "track_lay",
+							MenuNode.Leaf(Tr.T("Schotter", "Ballast"), "ballast", () => Lay(TrackStyle.Ballast, false, 0)),
+							MenuNode.Leaf(Tr.T("Schwellen", "Sleepers"), "sleepers", () => Lay(TrackStyle.Sleepers, false, 0)),
+							MenuNode.Leaf(Tr.T("Nur Schienen", "Rails only"), "rails", () => Lay(TrackStyle.Rails, false, 0)),
+							MenuNode.Leaf(Tr.T("Asphalt", "Asphalt"), "asphalt", () => Lay(TrackStyle.Ballast, true, 0))),
+						MenuNode.Sub(Tr.T("Doppelgleis", "Double track"), "parallel",
+							MenuNode.Leaf(Tr.T("Schotter", "Ballast"), "ballast", () => Lay(TrackStyle.Ballast, false, 1)),
+							MenuNode.Leaf(Tr.T("Schwellen", "Sleepers"), "sleepers", () => Lay(TrackStyle.Sleepers, false, 1)),
+							MenuNode.Leaf(Tr.T("Nur Schienen", "Rails only"), "rails", () => Lay(TrackStyle.Rails, false, 1)),
+							MenuNode.Leaf(Tr.T("Asphalt", "Asphalt"), "asphalt", () => Lay(TrackStyle.Ballast, true, 1)))),
 					MenuNode.Leaf(Tr.T("Gleise ändern", "Change tracks"), "track_change", () => new TrackChangePickState(null)),
+					MenuNode.Leaf(Tr.T("Parallelgleis", "Parallel track"), "parallel", () => new ParallelPickState(null)),
+					MenuNode.Leaf(Tr.T("Gleis teilen", "Split track"), "split", () => new TrackSplitState(null)),
 					MenuNode.Leaf(Tr.T("Gleis-ID", "Track ID"), "trackid", () => NeedStations(() => new TrackIdPickState(null), Tr.T("Gleis-ID", "Track ID")))),
 				MenuNode.Sub(Tr.T("Weichen", "Switches"), "switch",
 					MenuNode.Leaf(Tr.T("Weichen verlegen", "Lay switches"), "switch_lay", () => StartSwitch(false)),
@@ -188,16 +213,18 @@ namespace TrackPlacer.Radio
 				MenuNode.Sub(Tr.T("Gleisobjekte", "Track objects"), "track_objects",
 					MenuNode.Leaf(Tr.T("Prellbock", "Buffer stop"), "buffer", () => new BufferPickState(null)),
 					MenuNode.Leaf(Tr.T("Schilder", "Signs"), "sign", () => new SignPickState(null, "", ""))),
-				MenuNode.Leaf(Tr.T("Entfernen", "Remove"), "remove", () => new RemovePickState(null)),
+				MenuNode.Leaf(Tr.T("Grasschneider", "Grass cutter"), "vegetation", () => new VegetationPickState(null, false)),
 				MenuNode.Sub(Tr.T("Objekte", "Objects"), "objects",
 					MenuNode.Leaf(Tr.T("Objekte deaktivieren", "Disable objects"), "disable", () => new ObjectPickState(null, null, 0, null)),
-					MenuNode.Leaf(Tr.T("Vegetation entfernen", "Remove vegetation"), "vegetation", () => new VegetationPickState(null, false)),
-					MenuNode.Sub(Tr.T("Objekte platzieren", "Place objects"), "place",
-						MenuNode.Leaf(Tr.T("Klonen", "Clone"), "clone", () => new ClonePickState(null, null, 0, null)),
-						MenuNode.Leaf(Tr.T("Lademaschine", "Loading machine"), "machine", () => NeedStations(() => new MachinePickState(null, false), Tr.T("Lademaschine", "Loading machine"))),
-						MenuNode.Sub(Tr.T("Pitstop", "Pitstop"), "pitstop",
-							MenuNode.Leaf(Tr.T("Pitstop bearbeiten", "Edit pitstop"), "pitstop", () => new PitstopPickState(null, null, null)),
-							MenuNode.Leaf(Tr.T("Pitstop neu", "New pitstop"), "place", () => new PitstopNewState(0))))));
+					MenuNode.Leaf(Tr.T("Klonen", "Clone"), "clone", () => new CloneIdleState())),
+				MenuNode.Sub(Tr.T("Maschinen", "Machines"), "machine",
+					MenuNode.Leaf(Tr.T("Lademaschine", "Loading machine"), "machine", () => NeedStations(() => new MachinePickState(null, false), Tr.T("Lademaschine", "Loading machine"))),
+					MenuNode.Leaf(Tr.T("Pitstop bearbeiten", "Edit pitstop"), "pitstop", () => new PitstopPickState(null, null, null)),
+					MenuNode.Leaf(Tr.T("Pitstop neu", "New pitstop"), "place", () => new PitstopNewState(0))),
+				MenuNode.Sub(Tr.T("Brücken", "Bridges"), "bridge",
+					MenuNode.Leaf(Tr.T("Viadukt bauen", "Build viaduct"), "bridge", StartBridge),
+					MenuNode.Leaf(Tr.T("Brücke entfernen", "Remove bridge"), "remove", () => new BridgeRemoveState(null))),
+				MenuNode.Leaf(Tr.T("Entfernen", "Remove"), "remove", () => new RemovePickState(null)));
 			return root;
 		}
 	}
@@ -355,9 +382,9 @@ namespace TrackPlacer.Radio
 			return Tr.T($"{kind} {Fmt.M(length, 0)} m\nKlick = bearbeiten", $"{kind} {Fmt.M(length, 0)} m\nClick = edit");
 		}
 
-		public TrackChangePickState(TrackRef? target) : base(new CommsRadioState(
+		public TrackChangePickState(TrackRef? target, string? message = null) : base(new CommsRadioState(
 			titleText: Tr.T("Gleis ändern", "Change track"),
-			contentText: Content(target),
+			contentText: (message != null ? message + "\n" : "") + Content(target),
 			actionText: Tr.Act(target == null ? "ZIELEN" : "BEARBEITEN"),
 			buttonBehaviour: ButtonBehaviourType.Override))
 		{
@@ -401,17 +428,25 @@ namespace TrackPlacer.Radio
 
 		private static bool Cleared(TrackRef r) => r.own != null ? r.own.clearVegetation : VanillaTrackEditor.Find(r.vanilla)?.clearVegetation == true;
 
-		private static string Action(TrackRef r, int sel) => sel switch
+		/// <summary>Menüpunkte: Geometrie (Höhen, Bogen, Kuppe/Wanne, Überhöhung) nur für eigene Gleise.</summary>
+		private static string[] Keys(TrackRef r) => new[] { "GLEISTYP", "GEOMETRIE", "ERDREICH", "VEG", "FERTIG" };
+		internal static int IndexOf(TrackRef r, string key) => System.Array.IndexOf(Keys(r), key);
+
+		private static string Key(TrackRef r, int sel) { var k = Keys(r); return k[((sel % k.Length) + k.Length) % k.Length]; }
+
+		private static string Action(TrackRef r, int sel) => Key(r, sel) switch
 		{
-			0 => "GLEISTYP",
-			1 => Cleared(r) ? "BEWUCHS ZULASSEN" : "FREISCHNEIDEN",
-			_ => "FERTIG",
+			"VEG" => Cleared(r) ? "BEWUCHS ZULASSEN" : "FREISCHNEIDEN",
+			var k => k,
 		};
 
 		private static string Content(TrackRef r)
 		{
 			float length = r.own != null ? r.own.length : r.vanilla != null ? VanillaTrackEditor.Length(r.vanilla) : 0f;
 			string kind = r.own != null ? Tr.T("Eigenes", "Own") : Tr.T("Original", "Original");
+			if (r.own != null && (r.own.cantMm >= 0.5f || Mathf.Abs(r.own.bump) >= 0.005f))
+				kind += r.own.cantMm >= 0.5f ? Tr.T($" · Überh. {Fmt.M(r.own.cantMm, 0)} mm", $" · cant {Fmt.M(r.own.cantMm, 0)} mm") : "";
+			if (TerrainEditState.IsOn(r)) kind += Tr.T(" · Erdreich angepasst", " · ground adapted");
 			return Tr.T($"{kind} · {Fmt.M(length, 0)} m\nBewuchs: {(Cleared(r) ? "freigeschnitten (7 m)" : "bleibt")}\nMausrad = Auswahl", $"{kind} · {Fmt.M(length, 0)} m\nVegetation: {(Cleared(r) ? "cleared (7 m)" : "stays")}\nWheel = select");
 		}
 
@@ -426,9 +461,23 @@ namespace TrackPlacer.Radio
 
 		public override AStateBehaviour OnAction(CommsRadioUtility utility, InputAction action)
 		{
-			if (action == InputAction.Up) return new TrackEditState(target, (sel + 2) % 3);
-			if (action == InputAction.Down) return new TrackEditState(target, (sel + 1) % 3);
-			if (sel == 0)
+			int count = Keys(target).Length;
+			if (action == InputAction.Up) return new TrackEditState(target, (sel + count - 1) % count);
+			if (action == InputAction.Down) return new TrackEditState(target, (sel + 1) % count);
+			string key = Key(target, sel);
+			if (key == "GEOMETRIE")
+			{
+				utility.PlaySound(VanillaSoundCommsRadio.Confirm);
+				// Originalgleis: wird dabei in ein eigenes Gleis gleicher Lage umgewandelt
+				if (target.own != null) return TrackEditSession.Start(target.own);
+				if (target.vanilla != null) return TrackEditSession.StartVanilla(target.vanilla);
+			}
+			if (key == "ERDREICH")
+			{
+				utility.PlaySound(VanillaSoundCommsRadio.Confirm);
+				return new TerrainEditState(target, 0);
+			}
+			if (key == "GLEISTYP")
 			{
 				var all = TrackTypes.All.ToList();
 				TrackTypeOption? cur;
@@ -439,7 +488,7 @@ namespace TrackPlacer.Radio
 				utility.PlaySound(VanillaSoundCommsRadio.Confirm);
 				return new TrackChangeState(target, Mathf.Max(0, cur != null ? all.IndexOf(cur) : 0));
 			}
-			if (sel == 1)
+			if (key == "VEG")
 			{
 				bool ok;
 				if (target.own != null)
@@ -458,7 +507,7 @@ namespace TrackPlacer.Radio
 				else ok = false;
 				LayoutStore.SaveQuiet();
 				utility.PlaySound(ok ? VanillaSoundCommsRadio.Confirm : VanillaSoundCommsRadio.Warning);
-				return new TrackEditState(target, 1);
+				return new TrackEditState(target, sel);
 			}
 			LayoutStore.SaveQuiet();
 			utility.PlaySound(VanillaSoundCommsRadio.Confirm);
@@ -599,7 +648,7 @@ namespace TrackPlacer.Radio
 	/// <summary>Spielweiche: Alter und Abdeckung (Hebelseite nur bei eigenen Weichen).</summary>
 	internal sealed class VanillaSwitchChangeState : AStateBehaviour
 	{
-		private static readonly string[] Options = { "ALTER", "ABDECKUNG", "FERTIG" };
+		private static readonly string[] Options = { "ALTER", "ABDECKUNG", "ERDREICH", "HEBEL-SKIN", "FERTIG" };
 		private readonly VanillaSwitchEditor.Info w;
 		private readonly int sel;
 
@@ -614,7 +663,7 @@ namespace TrackPlacer.Radio
 		public VanillaSwitchChangeState(VanillaSwitchEditor.Info w, int sel, string? message = null) : base(new CommsRadioState(
 			titleText: Tr.T("Spielweiche ändern", "Change game switch"),
 			contentText: (message != null ? message + "\n" : "") +
-				Tr.T($"Alter: {AgeLabel(VanillaSwitchEditor.Find(w))} · Abdeckung: {(VanillaSwitchEditor.Find(w)?.covered == true ? "ja" : "nein")}\nHebelseite: nur eigene Weichen\nMausrad = Auswahl", $"Age: {AgeLabel(VanillaSwitchEditor.Find(w))} · Cover: {(VanillaSwitchEditor.Find(w)?.covered == true ? "yes" : "no")}\nLever side: own switches only\nWheel = select"),
+				Tr.T($"Alter: {AgeLabel(VanillaSwitchEditor.Find(w))} · Abdeckung: {(VanillaSwitchEditor.Find(w)?.covered == true ? "ja" : "nein")}\nErdreich: {(VanillaSwitchEditor.Find(w)?.terrain == true ? "angepasst" : "original")} · Hebel: {LeverSkins.Label(VanillaSwitchEditor.Find(w)?.leverSkin ?? 0)}\nMausrad = Auswahl", $"Age: {AgeLabel(VanillaSwitchEditor.Find(w))} · Cover: {(VanillaSwitchEditor.Find(w)?.covered == true ? "yes" : "no")}\nGround: {(VanillaSwitchEditor.Find(w)?.terrain == true ? "adapted" : "original")} · Lever: {LeverSkins.Label(VanillaSwitchEditor.Find(w)?.leverSkin ?? 0)}\nWheel = select"),
 			actionText: Tr.Act(Options[sel]),
 			buttonBehaviour: ButtonBehaviourType.Override))
 		{
@@ -625,12 +674,32 @@ namespace TrackPlacer.Radio
 		{
 			if (action == InputAction.Up) return new VanillaSwitchChangeState(w, (sel + Options.Length - 1) % Options.Length);
 			if (action == InputAction.Down) return new VanillaSwitchChangeState(w, (sel + 1) % Options.Length);
-			if (sel == 2)
+			if (sel == 4)
 			{
 				PlacerSession.ShowHighlight(null);
 				return new SwitchChangePickState(null);
 			}
 			var e = VanillaSwitchEditor.GetOrCreate(w);
+			if (sel == 3)
+			{
+				// Hebel-Skin: Original → 1 → 2 → 3 → Original (nur Textur)
+				e.leverSkin = (e.leverSkin + 1) % (LeverSkins.Count + 1);
+				e.leverApplied = true;
+				VanillaSwitchEditor.Apply(e, w, out _);
+				VanillaSwitchEditor.CleanUp(e);
+				LayoutStore.SaveQuiet();
+				utility.PlaySound(VanillaSoundCommsRadio.Confirm);
+				return new VanillaSwitchChangeState(w, sel);
+			}
+			if (sel == 2)
+			{
+				e.terrain = !e.terrain;
+				VanillaSwitchEditor.CleanUp(e);
+				LayoutStore.SaveQuiet();
+				TerrainShaper.MarkDirty();
+				utility.PlaySound(VanillaSoundCommsRadio.Confirm);
+				return new VanillaSwitchChangeState(w, sel);
+			}
 			if (sel == 0)
 			{
 				// Original → neu → mittel → alt → Original
@@ -650,7 +719,7 @@ namespace TrackPlacer.Radio
 
 	internal sealed class SwitchChangeState : AStateBehaviour
 	{
-		private static readonly string[] Options = { "HEBEL WECHSELN", "ALTER", "ABDECKUNG", "FERTIG" };
+		private static readonly string[] Options = { "HEBEL WECHSELN", "ALTER", "ABDECKUNG", "ERDREICH", "HEBEL-SKIN", "FERTIG" };
 		private readonly PlacedSwitch s;
 		private readonly int sel;
 
@@ -667,7 +736,7 @@ namespace TrackPlacer.Radio
 		public SwitchChangeState(PlacedSwitch s, int sel, string? message = null) : base(new CommsRadioState(
 			titleText: Tr.T("Weiche ändern", "Change switch"),
 			contentText: (message != null ? message + "\n" : "") +
-				Tr.T($"{JunctionBuilder.Variants.FirstOrDefault(v => v.prefabName == s.prefab)?.Label}\nAlter: {AgeLabel(s)} · Abdeckung: {(s.covered ? "ja" : "nein")}\nMausrad = Auswahl", $"{JunctionBuilder.Variants.FirstOrDefault(v => v.prefabName == s.prefab)?.Label}\nAge: {AgeLabel(s)} · Cover: {(s.covered ? "yes" : "no")}\nWheel = select"),
+				Tr.T($"{JunctionBuilder.Variants.FirstOrDefault(v => v.prefabName == s.prefab)?.Label}\nAlter: {AgeLabel(s)} · Abdeckung: {(s.covered ? "ja" : "nein")} · Erdreich: {(s.terrain ? "angepasst" : "original")}\nHebel: {LeverSkins.Label(s.leverSkin)} · Mausrad = Auswahl", $"{JunctionBuilder.Variants.FirstOrDefault(v => v.prefabName == s.prefab)?.Label}\nAge: {AgeLabel(s)} · Cover: {(s.covered ? "yes" : "no")} · Ground: {(s.terrain ? "adapted" : "original")}\nLever: {LeverSkins.Label(s.leverSkin)} · Wheel = select"),
 			actionText: Tr.Act(Options[sel]),
 			buttonBehaviour: ButtonBehaviourType.Override))
 		{
@@ -679,10 +748,28 @@ namespace TrackPlacer.Radio
 			if (action == InputAction.Up) return new SwitchChangeState(s, (sel + Options.Length - 1) % Options.Length);
 			if (action == InputAction.Down) return new SwitchChangeState(s, (sel + 1) % Options.Length);
 
-			if (sel == 3)
+			if (sel == 5)
 			{
 				PlacerSession.ShowHighlight(null);
 				return new SwitchChangePickState(null);
+			}
+			if (sel == 4)
+			{
+				// Hebel-Skin: Original → 1 → 2 → 3 → Original (nur Textur, Weiche bleibt stehen)
+				s.leverSkin = (s.leverSkin + 1) % (LeverSkins.Count + 1);
+				if (JunctionBuilder.Built.TryGetValue(s.id, out var bsl) && bsl != null && bsl.root != null)
+					LeverSkins.Apply(bsl.root.transform, s.leverSkin, s.prefab);
+				LayoutStore.SaveQuiet();
+				utility.PlaySound(VanillaSoundCommsRadio.Confirm);
+				return new SwitchChangeState(s, sel);
+			}
+			if (sel == 3)
+			{
+				s.terrain = !s.terrain;
+				LayoutStore.SaveQuiet();
+				TerrainShaper.MarkDirty();
+				utility.PlaySound(VanillaSoundCommsRadio.Confirm);
+				return new SwitchChangeState(s, sel);
 			}
 			if (sel == 2)
 			{
