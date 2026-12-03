@@ -9,6 +9,7 @@
 		<CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
 		<DefineConstants>$(DefineConstants);TRACKPLACER_RUNTIME</DefineConstants>
 		<DvInstallDir Condition="'$(DvInstallDir)' == ''">S:\SteamLibrary\steamapps\common\Derail Valley</DvInstallDir>
+		<DvInstallDir Condition="!Exists('$(DvInstallDir)\DerailValley_Data\Managed\Assembly-CSharp.dll') And Exists('S:\SteamLibrary\steamapps\common\Derail Valley\DerailValley_Data\Managed\Assembly-CSharp.dll')">S:\SteamLibrary\steamapps\common\Derail Valley</DvInstallDir>
 		<DvManaged>$(DvInstallDir)\DerailValley_Data\Managed</DvManaged>
 		<UmmDll>$(DvManaged)\UnityModManager\UnityModManager.dll</UmmDll>
 		<UmmDll Condition="!Exists('$(UmmDll)')">$(DvManaged)\UnityModManager.dll</UmmDll>
@@ -35,6 +36,7 @@
 		<Reference Include="Assembly-CSharp"><HintPath>$(DvManaged)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="Newtonsoft.Json"><HintPath>$(DvManaged)\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="DV.RailTrack"><HintPath>$(DvManaged)\DV.RailTrack.dll</HintPath><Private>false</Private></Reference>
+		<Reference Include="DV.TerrainSystem"><HintPath>$(DvManaged)\DV.TerrainSystem.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="DV.PointSet"><HintPath>$(DvManaged)\DV.PointSet.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="DV.MeshX"><HintPath>$(DvManaged)\DV.MeshX.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="DV.ThingTypes"><HintPath>$(DvManaged)\DV.ThingTypes.dll</HintPath><Private>false</Private></Reference>
@@ -47,6 +49,8 @@
 		<Reference Include="UnityEngine"><HintPath>$(DvManaged)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="UnityEngine.CoreModule"><HintPath>$(DvManaged)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="UnityEngine.PhysicsModule"><HintPath>$(DvManaged)\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+		<Reference Include="UnityEngine.TerrainModule"><HintPath>$(DvManaged)\UnityEngine.TerrainModule.dll</HintPath><Private>false</Private></Reference>
+		<Reference Include="UnityEngine.TerrainPhysicsModule"><HintPath>$(DvManaged)\UnityEngine.TerrainPhysicsModule.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="UnityEngine.AnimationModule"><HintPath>$(DvManaged)\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(DvManaged)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
 		<Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(DvManaged)\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>

@@ -53,7 +53,9 @@ namespace TrackPlacer
 				MeshMaterialPatch.Apply();
 				SaveLoadPatch.Apply();
 				VanillaRemover.PatchGame();
+				SignalsCompat.Apply(); // DV Signals: Weichen mit freien Enden überspringen statt Absturz beim Laden
 				ObjectDisabler.StartRunner();
+				TerrainShaper.Hook(); // Gelände schon beim Laden jeder Kachel anpassen
 				var go = new GameObject("[TrackPlacer Play] Bootstrap");
 				UnityEngine.Object.DontDestroyOnLoad(go);
 				s_bootstrap = go.AddComponent<PlayBootstrap>();
@@ -98,6 +100,8 @@ namespace TrackPlacer
 				if (first) { LayoutStore.InitFile(f.path, readOnly: true); first = false; }
 				else LayoutStore.MergeFile(f.path);
 				s_scenes.Add((f.id, f.name, f.author, LayoutStore.Layout.tracks.Count - t0, LayoutStore.Layout.clones.Count - c0));
+				// Gelände: fertig berechnete Höhen der Szene (einmal lesen, beim Laden der Kacheln nur einsetzen)
+				TerrainShaper.LoadFileCache(Path.Combine(Path.GetDirectoryName(f.path) ?? "", TerrainShaper.CacheFileName));
 			}
 			s_status = Tr.T($"{found.Count} Szene(n) geladen: {LayoutStore.Layout.tracks.Count} Gleise, {LayoutStore.Layout.switches.Count} Weichen, {LayoutStore.Layout.clones.Count} Klone, {LayoutStore.Layout.removedVanilla.Count} entfernte Originalgleise.", $"{found.Count} scene(s) loaded: {LayoutStore.Layout.tracks.Count} tracks, {LayoutStore.Layout.switches.Count} switches, {LayoutStore.Layout.clones.Count} clones, {LayoutStore.Layout.removedVanilla.Count} removed original tracks.");
 			Log(s_status + " (" + string.Join(", ", found.Select(f => f.id)) + ")");
