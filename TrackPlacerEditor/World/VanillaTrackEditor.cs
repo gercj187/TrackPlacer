@@ -117,6 +117,7 @@ namespace TrackPlacer.World
 			{
 				var track = VanillaRemover.Find(e.name, e.Mid);
 				if (track == null) { Main.Log($"Geändertes Spielgleis '{e.name}' nicht gefunden (Spiel-Update?)"); continue; }
+				if (VanillaRemover.IsRemoved(track)) continue; // später entfernt – Änderung gilt nicht mehr
 				if (Apply(e, track, out string error)) count++;
 				else Main.Log($"Spielgleis {e.name} ändern: {error}");
 			}

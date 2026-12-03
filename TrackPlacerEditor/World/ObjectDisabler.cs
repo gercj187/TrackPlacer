@@ -387,7 +387,7 @@ namespace TrackPlacer.World
 			if (go.GetComponentInChildren<StationController>(true) != null) { reason = Tr.T("Bahnhof", "station"); return false; }
 			if (go.GetComponentInParent<TrainCar>() != null || go.GetComponentInChildren<TrainCar>(true) != null) { reason = Tr.T("Fahrzeug", "vehicle"); return false; }
 			if (go.GetComponentInChildren<Camera>(true) != null) { reason = Tr.T("Kamera/Spieler", "camera/player"); return false; }
-			if (go.name.StartsWith(TrackBuilder.NamePrefix) || go.GetComponentInParent<MachineBuilder.MachineMarker>() != null) { reason = Tr.T("eigenes Objekt – „Entfernen“ nutzen", "own object – use 'Remove'"); return false; }
+			if (go.name.StartsWith(TrackBuilder.NamePrefix) || (go.GetComponent<RailTrack>() is RailTrack rt && TrackBuilder.IsOwn(rt)) || go.GetComponentInParent<MachineBuilder.MachineMarker>() != null) { reason = Tr.T("eigenes Objekt – „Entfernen“ nutzen", "own object – use 'Remove'"); return false; }
 			if (go.transform.parent == null) { reason = Tr.T("Szenen-Wurzel", "scene root"); return false; }
 			return true;
 		}
@@ -701,8 +701,11 @@ namespace TrackPlacer.World
 			foreach (var d in LayoutStore.Layout.disabledObjects)
 			{
 				if (s_live.TryGetValue(d.id, out var l) && l.go != null) continue; // noch da
+				string key = "obj:" + d.id;
+				if (!SourceRetry.ShouldTry(key, d.Position)) continue;
 				var go = Resolve(d);
-				if (go == null) continue;
+				if (go == null) { SourceRetry.Failed(key); continue; }
+				SourceRetry.Succeeded(key);
 				var live = new Live { data = d, go = go };
 				s_live[d.id] = live;
 				ApplyMode(live);
@@ -715,8 +718,11 @@ namespace TrackPlacer.World
 			if (!GameAccess.TracksReady || index < 0 || index >= LayoutStore.Layout.disabledObjects.Count) return;
 			var d = LayoutStore.Layout.disabledObjects[index];
 			if (s_live.TryGetValue(d.id, out var l) && l.go != null) return;
+			string key = "obj:" + d.id;
+			if (!SourceRetry.ShouldTry(key, d.Position)) return;
 			var go = Resolve(d);
-			if (go == null) return;
+			if (go == null) { SourceRetry.Failed(key); return; }
+			SourceRetry.Succeeded(key);
 			var live = new Live { data = d, go = go };
 			s_live[d.id] = live;
 			ApplyMode(live);
@@ -756,8 +762,14 @@ namespace TrackPlacer.World
 						Timed("Pitstop-Modul", () => PitstopEditor.TickOne(pi));
 						yield return null;
 					}
+					// je Schritt ein eigener Frame, damit sich die Kosten nicht in einem Frame addieren
 					Timed("Fern-Gleise", FarTrackHider.Tick);
+					yield return null;
 					Timed("Prellböcke", BufferBuilder.RetryMissing);
+					yield return null;
+					Timed("Gelände", TerrainShaper.Tick);
+					yield return null;
+					Timed("Brücken", BridgeBuilder.Tick);
 					yield return new WaitForSecondsRealtime(2f);
 				}
 			}

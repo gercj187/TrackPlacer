@@ -272,6 +272,9 @@ namespace TrackPlacer.World
 				if (all != null && !all.Contains(rail)) all.Add(rail);
 
 				s_applied[key] = (station, type, logic, rail);
+				// Eigenes Gleis wie ein Original benennen (z. B. [Y]_[HB]_[D-09-L]) – andere Mods/Anzeigen lesen den Namen
+				if (TrackBuilder.Built.TryGetValue(key, out var own) && own == rail)
+					rail.gameObject.name = YardTrackName(yardId, subYard, number, type);
 				Main.Log($"Gleis {key} → {yardId}-{subYard}{TrimNumber(numberS)}{type} ({TypeName(type)}) bei {station.stationInfo?.Name}");
 				return true;
 			}
@@ -284,9 +287,22 @@ namespace TrackPlacer.World
 		}
 
 		/// <summary>Gleis aus den Bahnhofslisten nehmen (vor Änderung oder Entfernen).</summary>
+		/// <summary>Name nach Spiel-Schema: [Y]_[HB]_[D-09-L] (ohne Untergruppe [Y]_[HB]_[09-L]).</summary>
+		public static string YardTrackName(string yardId, string subYard, string number, string type)
+		{
+			var parts = new List<string>();
+			if (!string.IsNullOrEmpty(subYard)) parts.Add(subYard);
+			if (!string.IsNullOrEmpty(number)) parts.Add(number);
+			if (!string.IsNullOrEmpty(type)) parts.Add(type);
+			return $"[Y]_[{yardId}]_[{string.Join("-", parts)}]";
+		}
+
 		public static void Unapply(string key)
 		{
 			if (!s_applied.TryGetValue(key, out var a)) return;
+			// eigenes Gleis: wieder interner Name [TP]_<id>
+			if (a.rail != null && TrackBuilder.Built.TryGetValue(key, out var own) && own == a.rail)
+				a.rail.gameObject.name = TrackBuilder.NamePrefix + key;
 			try
 			{
 				var yard = a.station.logicStation?.yard;

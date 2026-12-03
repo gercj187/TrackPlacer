@@ -217,17 +217,47 @@ namespace TrackPlacer.World
 			return found;
 		}
 
+		/// <summary>
+		/// Steigung des Gleises an diesem Ende, gemessen in Richtung „aus dem Gleis heraus“ (dy/ds). Für ein neues Gleis,
+		/// das hier beginnt, ist das seine Anfangssteigung – so entsteht am Stoß kein Knick. null = unbekannt.
+		/// </summary>
+		public static float? OutwardGrade(TrackEnd e)
+		{
+			if (e.track == null || e.turntable != null) return null;
+			var ps = e.track.GetKinkedPointSet();
+			var pts = ps?.points;
+			if (pts == null || pts.Length < 2) return null;
+			int n = pts.Length;
+			Vector3 inner, end;
+			if (e.isStart) { inner = (Vector3)pts[Mathf.Min(3, n - 1)].position; end = (Vector3)pts[0].position; }
+			else { inner = (Vector3)pts[Mathf.Max(0, n - 4)].position; end = (Vector3)pts[n - 1].position; }
+			Vector3 d = end - inner;
+			float h = new Vector2(d.x, d.z).magnitude;
+			return h > 0.01f ? d.y / h : (float?)null;
+		}
+
 		/// <summary>Gebautes freies Gleisende an genau dieser Position (beim Verbinden).</summary>
 		public static bool FindFreeEndAt(Vector3 staticPos, float tolerance, RailTrack exclude, out TrackEnd end)
 		{
 			MarkDirty();
+			// Nächstes freies Ende nehmen (nicht das erste in der Liste – Spielgleise stehen vorne). Bei praktisch
+			// gleichem Abstand gewinnt ein eigenes Gleis/eine eigene Weiche.
+			bool found = false;
+			end = default;
+			float bestD = tolerance * tolerance;
+			bool bestOwn = false;
 			foreach (var e in All)
 			{
 				if (e.track == null || e.track == exclude) continue;
-				if ((e.position - staticPos).sqrMagnitude <= tolerance * tolerance) { end = e; return true; }
+				if (VanillaRemover.IsRemoved(e.track)) continue;
+				float d = (e.position - staticPos).sqrMagnitude;
+				if (d > tolerance * tolerance) continue;
+				bool own = TrackBuilder.IsOwn(e.track);
+				bool better = !found || d < bestD - 1e-4f || (Mathf.Abs(d - bestD) <= 1e-4f && own && !bestOwn);
+				if (!better) continue;
+				found = true; end = e; bestD = d; bestOwn = own;
 			}
-			end = default;
-			return false;
+			return found;
 		}
 	}
 }

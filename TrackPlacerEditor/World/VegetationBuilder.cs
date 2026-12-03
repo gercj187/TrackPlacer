@@ -17,7 +17,7 @@ namespace TrackPlacer.World
 	{
 		private const string NamePrefix = "[TP]_vegmask_";
 		private const string TrackPrefix = "track_";
-		private const float TrackClearWidth = 7f;
+		private const float TrackClearWidth = 5f; // Schotterbett + schmaler Rand (früher 7 m + große Zusatzränder)
 		private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
 		private static Type? s_lineType, s_areaType, s_systemType;
@@ -124,17 +124,18 @@ namespace TrackPlacer.World
 			if (p != null && p.CanWrite) p.SetValue(o, Convert.ChangeType(value, p.PropertyType));
 		}
 
-		private static void Configure(Component mask)
+		private static void Configure(Component mask, bool trackLine = false)
 		{
 			foreach (var flag in new[] { "RemoveGrass", "RemovePlants", "RemoveTrees", "RemoveObjects", "RemoveLargeObjects" })
 				Set(mask, flag, true);
 
 			// VSP prüft den Pivot der Instanz, nicht die sichtbare Krone. Darum brauchen Büsche/Bäume einen
 			// zusätzlichen Rand. Min = Max hält die Kante deterministisch (kein Perlin-Zufallsrand).
-			foreach (var pair in new[]
-			{
-				("Grass", 0f), ("Plant", 5f), ("Tree", 8f), ("Object", 6f), ("LargeObject", 10f),
-			})
+			// Gleise: nur kleine Ränder – sonst entstanden neben den Gleisen riesige kahle Flächen (Bäume bis 11,5 m
+			// je Seite). Flächenmasken behalten die großen Ränder.
+			foreach (var pair in trackLine
+				? new[] { ("Grass", 0f), ("Plant", 0.5f), ("Tree", 1.5f), ("Object", 0.5f), ("LargeObject", 1.5f) }
+				: new[] { ("Grass", 0f), ("Plant", 5f), ("Tree", 8f), ("Object", 6f), ("LargeObject", 10f) })
 			{
 				Set(mask, "Additional" + pair.Item1 + "Perimiter", pair.Item2);
 				Set(mask, "Additional" + pair.Item1 + "PerimiterMax", pair.Item2);
@@ -183,6 +184,44 @@ namespace TrackPlacer.World
 			WorldLoader.RunAfterFrames(2, () => FlushRefresh(generation));
 		}
 
+		/// <summary>
+		/// Gelände wurde geändert (TerrainShaper): Vegetation Studio muss die Höhenkarte neu lesen, sonst bleibt das Gras
+		/// auf der alten Höhe (unter einem Damm vergraben bzw. über einem Einschnitt schwebend). Danach Zellen neu füllen.
+		/// </summary>
+		public static void TerrainChanged(Bounds area)
+		{
+			int n = 0;
+			try
+			{
+				if (s_heightRefresh == null)
+				{
+					s_heightRefresh = new List<(Type, MethodInfo)>();
+					foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+					{
+						Type[] types;
+						try { types = asm.GetTypes(); } catch { continue; }
+						foreach (var t in types)
+						{
+							if (t.Namespace == null || !t.Namespace.StartsWith("AwesomeTechnologies") || !typeof(Component).IsAssignableFrom(t)) continue;
+							var m = t.GetMethod("RefreshTerrainHeightmap", Inst, null, Type.EmptyTypes, null);
+							if (m != null) s_heightRefresh.Add((t, m));
+						}
+					}
+					Main.Log("Vegetation: RefreshTerrainHeightmap in " + (s_heightRefresh.Count == 0 ? "keiner Klasse gefunden" : string.Join(", ", s_heightRefresh.Select(x => x.Item1.Name))));
+				}
+				foreach (var (t, m) in s_heightRefresh)
+					foreach (var obj in Object.FindObjectsOfType(t))
+					{
+						try { m.Invoke(obj, null); n++; } catch (Exception e) { Main.Log($"Vegetation: {t.Name}.RefreshTerrainHeightmap: {(e.InnerException ?? e).Message}"); }
+					}
+			}
+			catch (Exception e) { Main.Log("Vegetation nach Geländeänderung: " + e.Message); }
+			if (!s_loggedTerrainRefresh) { s_loggedTerrainRefresh = true; Main.Log($"Vegetation: Höhenkarte neu eingelesen ({n} Aufrufe)"); }
+			ScheduleRefresh(new Bounds(area.center, new Vector3(area.size.x, 20000f, area.size.z)));
+		}
+		private static bool s_loggedTerrainRefresh;
+		private static List<(Type, MethodInfo)>? s_heightRefresh;
+
 		private static void FlushRefresh(int generation)
 		{
 			s_refreshScheduled = false;
@@ -220,7 +259,7 @@ namespace TrackPlacer.World
 				go.transform.SetParent(parent, false);
 				go.transform.position = nodes.Aggregate(Vector3.zero, (sum, p) => sum + p) / nodes.Length;
 				var mask = go.AddComponent(type);
-				Configure(mask);
+				Configure(mask, lineWidth > 0f);
 				if (lineWidth > 0f) Set(mask, "LineWidth", Mathf.Max(0.5f, lineWidth));
 				AddNodes(mask, nodes);
 				go.SetActive(true);

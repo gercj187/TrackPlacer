@@ -58,7 +58,43 @@ namespace TrackPlacer.World
 		}
 
 		public static IReadOnlyDictionary<string, RailTrack> Built => s_built;
-		public static bool IsOwn(RailTrack t) => t != null && (t.name.StartsWith(NamePrefix) || JunctionBuilder.IsOwnJunctionTrack(t));
+
+		/// <summary>Gespeichertes Gleis zu einem gebauten eigenen Gleis (oder null).</summary>
+		public static PlacedTrack? PlacedOf(RailTrack t)
+		{
+			if (t == null) return null;
+			foreach (var kv in s_built) if (kv.Value == t) return LayoutStore.Find(kv.Key);
+			return null;
+		}
+
+		/// <summary>Überhöhung eines eigenen Gleises neu anbringen und seine Meshes neu erzeugen (z. B. wenn ein
+		/// überhöhtes Nachbargleis dazukommt oder wegfällt und die Rampe sich ändert).</summary>
+		internal static void RefreshCant(RailTrack t)
+		{
+			var placed = PlacedOf(t);
+			if (placed == null) return;
+			try
+			{
+				if (!CantBuilder.Apply(placed, t) || !t.generateMeshes || t.baseType == null) return;
+				RemoveFromMeshGenerator(t);
+				AddToMeshGenerator(t, t.GetKinkedPointSet());
+			}
+			catch (Exception e) { Main.Log($"Überhöhung {t.name}: {e.Message}"); }
+		}
+
+		private static void RefreshCantNeighbors(RailTrack track, RailTrack?[]? neighbors = null)
+		{
+			foreach (var n in neighbors ?? new[] { track.inBranch?.track, track.outBranch?.track })
+			{
+				if (n == null || n == track) continue;
+				var p = PlacedOf(n);
+				if (p != null && p.cantMm >= 0.5f) RefreshCant(n);
+			}
+		}
+		// Eigene Gleise auch nach Umbenennung erkennen (Gleis mit Bahnhofs-ID heißt wie ein Original, z. B. [Y]_[HB]_[D-09-L])
+		private static readonly HashSet<RailTrack> s_ownTracks = new HashSet<RailTrack>();
+
+		public static bool IsOwn(RailTrack t) => t != null && (t.name.StartsWith(NamePrefix) || s_ownTracks.Contains(t) || JunctionBuilder.IsOwnJunctionTrack(t));
 
 		/// <summary>Neue Welt erkannt (Registry-Objekt gewechselt)? Dann alle Zustände der alten Welt verwerfen.
 		/// Ersetzt das frühere Zurücksetzen beim Funkgerät-Start, das nach einem frühen Aufbau alles vergessen hätte.</summary>
@@ -76,8 +112,14 @@ namespace TrackPlacer.World
 			s_registered.Clear();
 			s_builtBeforeMeshGen = false;
 			s_built.Clear();
+			s_ownTracks.Clear();
 			Materials.Clear();
 			s_noSleepers.Clear();
+			CantBuilder.OnWorldUnloaded();
+			SwitchMaterials.OnWorldUnloaded();
+			LeverSkins.OnWorldUnloaded();
+			TerrainShaper.OnWorldUnloaded();
+			BridgeBuilder.OnWorldUnloaded();
 			TrackTypes.Reset();
 			JunctionBuilder.OnWorldUnloaded();
 			OverlayBuilder.OnWorldUnloaded();
@@ -107,6 +149,10 @@ namespace TrackPlacer.World
 		public static bool BuildAll(out string message)
 		{
 			int ok = 0, fail = 0;
+			// Entfernte Spielgleise/-weichen ZUERST ausblenden: sonst schließen eigene Gleise beim Bauen an das noch
+			// vorhandene Originalgleis an derselben Stelle an statt an die eigene Weiche (im Editor war das Original
+			// beim Verlegen schon weg). Folge in der Play-Mod: Entgleisen genau am Anschlusspunkt.
+			int removed = VanillaRemover.ApplyAll();
 			foreach (var s in LayoutStore.Layout.switches)
 			{
 				if (JunctionBuilder.Built.ContainsKey(s.id)) continue;
@@ -124,7 +170,7 @@ namespace TrackPlacer.World
 					if (BufferBuilder.Built.ContainsKey(b.id)) continue;
 					if (BufferBuilder.Build(b, out string e3)) ok++; else { fail++; Main.Log($"Prellbock {b.id} nicht gebaut: {e3}"); }
 				}
-			int removed = VanillaRemover.ApplyAll();
+			removed += VanillaRemover.ApplyAll(); // falls erst jetzt gefunden
 			if (LoadOrder.Objects) CapBuilder.BuildAll();
 			TurntableSupport.Refresh();
 			ApplyOrder();
@@ -168,7 +214,9 @@ namespace TrackPlacer.World
 				foreach (var an in anchors)
 				{
 					BezierPoint bp = curve.AddPointAt(an.position);
-					bp.handleStyle = BezierPoint.HandleStyle.Connected;
+					// Broken: beide Handles exakt wie gespeichert. Mit „Connected“ spiegelt die Bibliothek handle2 auf
+					// −handle1 – bei übernommenen Originalgleisen (ungleich lange Handles) nahm das Gleis dann Abkürzungen.
+					bp.handleStyle = BezierPoint.HandleStyle.Broken;
 					bp.globalHandle2 = an.position + an.handle2;
 					bp.globalHandle1 = an.position + an.handle1;
 				}
@@ -191,12 +239,18 @@ namespace TrackPlacer.World
 				// Awake → Init: PointSet und Collider entstehen jetzt in absoluten Koordinaten
 				go.SetActive(true);
 				MoveUnderRailwayRoot(go.transform, registry);
+				// Überhöhung vor dem Registrieren: Meshes und Logik entstehen dann schon aus den geneigten Punkten
+				s_built[placed.id] = track; // für die Nachbarsuche der Überhöhung
+				s_ownTracks.Add(track);
+				if (placed.cantMm >= 0.5f) CantBuilder.Apply(placed, track);
 				long tInit = sw.ElapsedMilliseconds;
 
 				RegisterTrack(track);
 				long tReg = sw.ElapsedMilliseconds;
 
 				s_built[placed.id] = track;
+				RefreshCantNeighbors(track);
+				if (placed.terrain) TerrainShaper.MarkDirty();
 				ApplyOrder();
 				VerifyConnections(track);
 				OverlayBuilder.Build(placed, track);
@@ -213,7 +267,8 @@ namespace TrackPlacer.World
 			{
 				error = e.GetType().Name + ": " + e.Message;
 				Main.Log($"Bau von {placed.id} fehlgeschlagen: {e}");
-				try { if (track != null) { Unlink(track); UnregisterTrack(track); Materials.Remove(track); s_noSleepers.Remove(track); } }
+				s_built.Remove(placed.id);
+				try { if (track != null) { CantBuilder.Forget(track); Unlink(track); UnregisterTrack(track); Materials.Remove(track); s_noSleepers.Remove(track); } }
 				catch (Exception cleanup) { Main.Log("Aufräumen nach Fehler: " + cleanup.Message); }
 				if (go != null) Object.Destroy(go);
 				return false;
@@ -321,6 +376,9 @@ namespace TrackPlacer.World
 				Connect(t, e.isStart, best.Value);
 				RefreshLogicNeighbors(t);
 				if (best.Value.track != null && !best.Value.IsJunctionIn) RefreshLogicNeighbors(best.Value.track);
+				// Überhöhung hängt vom Nachbarn ab (Stoßwert) → mit dem neuen Anschluss neu rechnen
+				if (PlacedOf(t) is PlacedTrack pt && pt.cantMm >= 0.5f) RefreshCant(t);
+				RefreshCantNeighbors(t);
 				Main.Log($"Automatisch verbunden: {t.name} ({(e.isStart ? "Anfang" : "Ende")}) → {(best.Value.IsJunctionIn ? "Weichenanfang" : best.Value.track!.name)} ({Mathf.Sqrt(bestD):0.000} m)");
 				n++;
 			}
@@ -512,6 +570,13 @@ namespace TrackPlacer.World
 		{
 			if (!s_builtBeforeMeshGen || !GameAccess.MeshReady) return;
 			s_builtBeforeMeshGen = false;
+			// Überhöhte Gleise: der Generator hat ihre Schwellen selbst (flach) eingetragen → mit unserem Weg neu
+			foreach (var t in s_built.Values)
+			{
+				if (t == null || !CantBuilder.IsCanted(t) || !t.generateMeshes || t.baseType == null) continue;
+				try { RemoveFromMeshGenerator(t); AddToMeshGenerator(t, t.GetKinkedPointSet()); }
+				catch (Exception e) { Main.Log($"Überhöhung {t.name}: {e.Message}"); }
+			}
 			if (s_noSleepers.Count == 0) return;
 			var gen = GameAccess.MeshGenerator!;
 			if (!(GameAccess.MeshSpatialHash!.GetValue(gen) is TrackChunkSpatialHash hash)) return;
@@ -636,6 +701,7 @@ namespace TrackPlacer.World
 			if (sd > 0.01f && !s_noSleepers.Contains(track))
 			{
 				EquiPointSet sleepers = EquiPointSet.ResampleEquidistant(ps, sd, sd * 0.5f, true, true);
+				CantBuilder.CopyUp(track, ps, sleepers); // Schwellen mit der Überhöhung neigen
 				foreach (var p in sleepers.points) Put(sleepers, p, true);
 			}
 			hash.DoneAdding(); // führt neue Zellen mit den bestehenden zusammen
@@ -728,6 +794,7 @@ namespace TrackPlacer.World
 		public static bool Remove(string id, out string error)
 		{
 			error = "";
+			if (LayoutStore.Find(id)?.terrain == true) TerrainShaper.MarkDirty(); // Gelände wieder aus dem Original
 			if (s_built.TryGetValue(id, out RailTrack t0) && t0 != null && HasVehicles(t0)) { error = Tr.T("Fahrzeug auf dem Gleis", "Vehicle on the track"); return false; }
 			OverlayBuilder.Remove(id);
 			VegetationBuilder.RemoveTrack(id);
@@ -747,6 +814,9 @@ namespace TrackPlacer.World
 				Unlink(track);
 				UnregisterTrack(track);
 				foreach (var n in neighbors) if (n != null) RefreshLogicNeighbors(n);
+				CantBuilder.Forget(track);
+				s_built.Remove(id);
+				RefreshCantNeighbors(track, neighbors); // Rampe an den frei gewordenen Enden wieder einblenden
 				Materials.Remove(track);
 				s_noSleepers.Remove(track);
 				var ends = TurntableSupport.EndsOf(track);

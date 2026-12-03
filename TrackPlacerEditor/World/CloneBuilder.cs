@@ -16,6 +16,15 @@ namespace TrackPlacer.World
 		private const string NamePrefix = "[TP]_clone_";
 
 		internal sealed class CloneMarker : MonoBehaviour { public string id = ""; }
+		/// <summary>Kennzeichnet eine Klon-Vorlage (Ablage-Slot): inaktive Kopie, die weiter existiert, wenn das Original ausgeladen wird.</summary>
+		internal sealed class TemplateMarker : MonoBehaviour { }
+		/// <summary>In einer Vorlage mitkopierte Collider-Gruppe der Nachbarschaft (wird bei „Nachbar-Collider aus“ entfernt).</summary>
+		internal sealed class TemplateCompanion : MonoBehaviour { }
+
+		/// <summary>
+		/// Ersatzquelle, wenn das Original nicht geladen ist (vom Editor gesetzt: Klon-Ablage). Die Spiel-Mod setzt nichts.
+		/// </summary>
+		public static Func<PlacedClone, GameObject?>? TemplateLookup { get; set; }
 
 		private static readonly Dictionary<string, GameObject> s_built = new Dictionary<string, GameObject>();
 		private static readonly HashSet<string> s_failed = new HashSet<string>();
@@ -24,19 +33,13 @@ namespace TrackPlacer.World
 
 		public static IReadOnlyDictionary<string, GameObject> Built => s_built;
 
-		// Nachholen fehlender Quellen: nicht bei jedem Läufer-Durchlauf suchen (Ruckler!), sondern erst wieder, wenn
-		// eine Welt-Kachel geladen wurde – spätestens nach 15 s.
-		private static readonly Dictionary<string, float> s_nextTry = new Dictionary<string, float>();
+		// Nachholen fehlender Quellen: nur in Reichweite des Spielers und erst wieder, nachdem eine Szene/Kachel
+		// geladen wurde (SourceRetry) – keine Dauer-Suche über die ganze Szene.
 		private static readonly Dictionary<string, GameObject?> s_resourceCache = new Dictionary<string, GameObject?>();
 		private static Dictionary<string, GameObject>? s_markers;
-		private static bool s_sceneHook;
-
-		private static void HookScenes()
-		{
-			if (s_sceneHook) return;
-			s_sceneHook = true;
-			UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) => s_nextTry.Clear();
-		}
+		// Ersetzte Originale: gefundene Quelle merken, damit HideSource nicht alle 2 s neu sucht
+		private static readonly Dictionary<string, GameObject> s_sourceRef = new Dictionary<string, GameObject>();
+		private static readonly Dictionary<string, int> s_sourceGen = new Dictionary<string, int>();
 
 		/// <summary>Vorhandene Klon-Objekte (z. B. nach Zustands-Reset) – EINMAL pro Welt suchen, nicht pro Versuch.</summary>
 		private static GameObject? ExistingMarker(string id)
@@ -54,8 +57,10 @@ namespace TrackPlacer.World
 		{
 			s_built.Clear();
 			s_failed.Clear();
-			s_nextTry.Clear();
 			s_resourceCache.Clear();
+			s_sourceRef.Clear();
+			s_sourceGen.Clear();
+			SourceRetry.Reset();
 			s_markers = null;
 			CloneHelper.ResetResourceCache();
 			HidePreview(true);
@@ -68,6 +73,9 @@ namespace TrackPlacer.World
 		{
 			var go = CloneHelper.Find(c.srcParentPath, c.srcName, c.SrcPosition);
 			if (go != null) return go;
+			// Klon-Ablage: Vorlage aus dieser Sitzung, solange das Original ausgeladen ist
+			var tpl = TemplateLookup?.Invoke(c);
+			if (tpl != null) return tpl;
 			// Ressourcen-Vorlagen (z. B. weltweite Pitstops) sind ab Spielstart geladen: nur EINMAL pro Welt suchen,
 			// Resources.FindObjectsOfTypeAll geht über alle Objekte samt Assets und kostet einen ganzen Frame.
 			if (s_resourceCache.TryGetValue(c.id, out var cached)) return cached != null ? cached : null;
@@ -116,33 +124,33 @@ namespace TrackPlacer.World
 				HideSource(c);
 				return true;
 			}
-			HookScenes();
-			if (s_nextTry.TryGetValue(c.id, out float next) && Time.realtimeSinceStartup < next) { error = Tr.T("Quelle (noch) nicht geladen", "Source not loaded (yet)"); return false; }
+			string key = "clone:" + c.id;
+			if (!SourceRetry.ShouldTry(key, c.SrcPosition)) { error = Tr.T("Quelle (noch) nicht geladen", "Source not loaded (yet)"); return false; }
 			var src = Source(c);
-			if (src == null) s_nextTry[c.id] = Time.realtimeSinceStartup + 15f;
-			if (src == null) { error = Tr.T("Quelle (noch) nicht geladen", "Source not loaded (yet)"); return false; }
+			if (src == null) { SourceRetry.Failed(key); error = Tr.T("Quelle (noch) nicht geladen", "Source not loaded (yet)"); return false; }
+			SourceRetry.Succeeded(key);
 			try
 			{
-				GameObject clone = CloneHelper.InstantiateInactive(src, NamePrefix + c.id);
-				// Deaktivierte Quelle (oder deaktivierte Teile darin): die Kopie bekommt den Originalzustand
-				int restored = ObjectDisabler.RestoreInClone(src, clone);
-				if (restored > 0) Main.Log($"Klon {c.srcName}: {restored} deaktivierte Teile der Quelle in der Kopie wieder normal");
-				clone.AddComponent<CloneMarker>().id = c.id;
-				// Zugehörige Collider aus der Nachbarschaft mitnehmen (gleiche Lage relativ zur Quelle)
-				clone.transform.SetPositionAndRotation(src.transform.position, src.transform.rotation);
-				int companions = 0;
-				foreach (var comp in c.noCompanions ? new List<GameObject>() : (ObjectDisabler.KnownCompanions(src) ?? CloneHelper.ColliderCompanions(src)))
+				GameObject clone;
+				if (src.GetComponent<TemplateMarker>() != null)
 				{
-					var cc = Object.Instantiate(comp, comp.transform.position, comp.transform.rotation);
-					cc.name = comp.name;
-					cc.transform.localScale = comp.transform.lossyScale;
-					cc.transform.SetParent(clone.transform, true);
-					// war das Original deaktiviert (Gruppe aus, Collider aus), soll die Kopie trotzdem fest sein
-					cc.SetActive(ObjectDisabler.OriginalActive(comp));
-					foreach (var col in cc.GetComponentsInChildren<Collider>(true)) col.enabled = true;
-					companions++;
+					// Vorlage aus der Klon-Ablage: enthält schon Originalzustand und Nachbar-Collider
+					clone = CopyTemplate(src, NamePrefix + c.id, c.noCompanions);
+					clone.AddComponent<CloneMarker>().id = c.id;
+					Main.Log($"Klon {c.srcName}: aus Ablage-Vorlage gebaut (Original nicht geladen)");
 				}
-				if (companions > 0) Main.Log($"Klon {c.srcName}: {companions} zugehörige Collider-Gruppe(n) mitkopiert");
+				else
+				{
+					clone = CloneHelper.InstantiateInactive(src, NamePrefix + c.id);
+					// Deaktivierte Quelle (oder deaktivierte Teile darin): die Kopie bekommt den Originalzustand
+					int restored = ObjectDisabler.RestoreInClone(src, clone);
+					if (restored > 0) Main.Log($"Klon {c.srcName}: {restored} deaktivierte Teile der Quelle in der Kopie wieder normal");
+					clone.AddComponent<CloneMarker>().id = c.id;
+					// Zugehörige Collider aus der Nachbarschaft mitnehmen (gleiche Lage relativ zur Quelle)
+					clone.transform.SetPositionAndRotation(src.transform.position, src.transform.rotation);
+					int companions = c.noCompanions ? 0 : AddCompanions(src, clone, false);
+					if (companions > 0) Main.Log($"Klon {c.srcName}: {companions} zugehörige Collider-Gruppe(n) mitkopiert");
+				}
 				clone.transform.SetPositionAndRotation(c.Position + GameAccess.OriginShift, RotationFor(c, src.transform));
 				ApplyColliderEdits(c, clone);
 				int modules = PitstopEditor.PrepareClone(clone);
@@ -161,6 +169,57 @@ namespace TrackPlacer.World
 				Main.Log($"Klon {c.id} fehlgeschlagen: {e}");
 				return false;
 			}
+		}
+
+		/// <summary>Collider-Gruppen der Nachbarschaft, die zur Quelle gehören, unter target kopieren (gleiche Lage relativ zur Quelle).</summary>
+		private static int AddCompanions(GameObject src, GameObject target, bool mark)
+		{
+			int n = 0;
+			foreach (var comp in ObjectDisabler.KnownCompanions(src) ?? CloneHelper.ColliderCompanions(src))
+			{
+				var cc = Object.Instantiate(comp, comp.transform.position, comp.transform.rotation);
+				cc.name = comp.name;
+				cc.transform.localScale = comp.transform.lossyScale;
+				cc.transform.SetParent(target.transform, true);
+				// war das Original deaktiviert (Gruppe aus, Collider aus), soll die Kopie trotzdem fest sein
+				cc.SetActive(ObjectDisabler.OriginalActive(comp));
+				foreach (var col in cc.GetComponentsInChildren<Collider>(true)) col.enabled = true;
+				if (mark) cc.AddComponent<TemplateCompanion>();
+				n++;
+			}
+			return n;
+		}
+
+		/// <summary>
+		/// Inaktive Vorlage eines Objekts für die Klon-Ablage: Originalzustand + Nachbar-Collider, Lage wie die Quelle.
+		/// holder sollte ein inaktives DontDestroyOnLoad-Objekt sein, damit die Vorlage das Ausladen der Kachel übersteht.
+		/// </summary>
+		public static GameObject MakeTemplate(GameObject src, Transform holder)
+		{
+			var t = CloneHelper.InstantiateInactive(src, "[TP] Vorlage " + src.name);
+			ObjectDisabler.RestoreInClone(src, t);
+			t.transform.SetPositionAndRotation(src.transform.position, src.transform.rotation);
+			int n = AddCompanions(src, t, true);
+			t.AddComponent<TemplateMarker>();
+			t.transform.SetParent(holder, true);
+			Main.Log($"Klon-Vorlage {src.name} angelegt ({n} Nachbar-Collider-Gruppe(n))");
+			return t;
+		}
+
+		private static GameObject CopyTemplate(GameObject template, string name, bool noCompanions)
+		{
+			var copy = Object.Instantiate(template, template.transform.position, template.transform.rotation);
+			copy.SetActive(false);
+			copy.name = name;
+			copy.transform.localScale = template.transform.lossyScale;
+			var marker = copy.GetComponent<TemplateMarker>();
+			if (marker != null) Object.DestroyImmediate(marker);
+			foreach (var tc in copy.GetComponentsInChildren<TemplateCompanion>(true))
+			{
+				if (noCompanions) Object.DestroyImmediate(tc.gameObject);
+				else Object.DestroyImmediate(tc);
+			}
+			return copy;
 		}
 
 		// ------------------------------------------------------------------
@@ -276,8 +335,19 @@ namespace TrackPlacer.World
 		private static void HideSource(PlacedClone c, GameObject? src = null)
 		{
 			if (!c.replacesSource) return;
-			src ??= Source(c);
-			if (src != null && src.activeSelf) src.SetActive(false);
+			if (src == null && s_sourceRef.TryGetValue(c.id, out var known) && known != null) src = known;
+			if (src == null)
+			{
+				// Quelle unbekannt oder mit ihrer Kachel ausgeladen: nur nach neu geladener Szene in Reichweite suchen
+				int gen = SourceRetry.Generation;
+				if (s_sourceGen.TryGetValue(c.id, out int g) && g == gen) return;
+				if (!SourceRetry.ShouldTry("hide:" + c.id, c.SrcPosition)) return;
+				s_sourceGen[c.id] = gen;
+				src = CloneHelper.Find(c.srcParentPath, c.srcName, c.SrcPosition); // nur die Szene, keine Vorlagen/Ressourcen
+				if (src == null) return;
+			}
+			s_sourceRef[c.id] = src;
+			if (src.activeSelf) src.SetActive(false);
 		}
 
 		/// <summary>Fehlende Klone nachbauen (vom Läufer alle zwei Sekunden aufgerufen).</summary>

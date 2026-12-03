@@ -370,18 +370,8 @@ namespace TrackPlacer.World
 					if (atStart) { t.inJunction = junction; t.inBranch = new Junction.Branch(); t.outJunction = null; t.outBranch = new Junction.Branch(); }
 					else { t.outJunction = junction; t.outBranch = new Junction.Branch(); t.inJunction = null; t.inBranch = new Junction.Branch(); }
 					t.generateColliders = true;
-					// Alter (neu/mittel/alt): Schienen- und Schottertyp + Materialien wie bei normalen Gleisen
-					if (placed.age >= 0f)
-					{
-						var opt = TrackTypes.Resolve("", "", "ballast", placed.age);
-						if (opt != null)
-						{
-							t.railType = opt.rail;
-							t.baseType = opt.baseType;
-							t.age = opt.age;
-							TrackBuilder.Materials[t] = (opt.baseType.baseMaterial, opt.rail.railMaterial);
-						}
-					}
+					// Alter (neu/mittel/alt) NICHT über Gleistyp/Meshes: das erzeugte zusätzliche Schienen-Splines im
+					// Weichenmodell. Stattdessen tauscht SwitchMaterials nach dem Aktivieren nur die Schotter-Textur.
 				}
 
 				// Ausgänge auf die geklonten Gleise zeigen lassen, Reihenfolge wie im Original
@@ -426,6 +416,8 @@ namespace TrackPlacer.World
 				clone.SetActive(true); // Junction.Awake, RailTrack.Init, VisualSwitch.Start
 				if (inFree) junction.inBranch = new Junction.Branch();
 				TrackBuilder.MoveUnderRailwayRoot(clone.transform, registry);
+				if (placed.age >= 0f) SwitchMaterials.Apply(clone.transform, placed.age, v.Label);
+				if (placed.leverSkin > 0) LeverSkins.Apply(clone.transform, placed.leverSkin, v.Label);
 
 				foreach (var t in tracks)
 				{
@@ -446,6 +438,7 @@ namespace TrackPlacer.World
 				foreach (var t in tracks) TrackBuilder.VerifyConnections(t);
 				TrackEnds.MarkDirty();
 				SwitchCoverBuilder.Build(placed, v, th);
+				if (placed.terrain) TerrainShaper.MarkDirty();
 				Main.Log($"Weiche {placed.id} gebaut ({v.Label}{(placed.covered ? ", abgedeckt" : "")}), Anfang {(junction.inBranch?.track != null ? "verbunden" : "frei")}");
 				return true;
 			}

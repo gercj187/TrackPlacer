@@ -7,8 +7,8 @@ using UnityEngine;
 namespace TrackPlacer.World
 {
 	/// <summary>
-	/// Weichen des Spiels ändern, ohne sie zu ersetzen: Alter (neu/mittel/alt – beide Weichengleise werden mit dem
-	/// gewählten Gleistyp neu erzeugt, wie bei eigenen Weichen) und Asphalt-Abdeckung. Gespeichert über Name und
+	/// Weichen des Spiels ändern, ohne sie zu ersetzen: Alter (neu/mittel/alt – die Schotter-Textur des Weichenmodells
+	/// wird getauscht, wie bei eigenen Weichen) und Asphalt-Abdeckung. Gespeichert über Name und
 	/// Mittelpunkt des geraden Weichengleises (wie bei geänderten Spielgleisen).
 	/// Hebelseite: nicht möglich (das Weichenmodell samt Hebel ist fest im Spiel) – dafür Weiche entfernen und eine
 	/// eigene setzen.
@@ -81,14 +81,16 @@ namespace TrackPlacer.World
 		{
 			error = "";
 			// Alter: −1 = Original (beim ersten Ändern gemerkt)
-			TrackTypeOption? type = e.age >= 0f
-				? TrackTypes.Resolve("", "", "ballast", e.age)
-				: TrackTypes.Resolve(e.origRail, e.origBase, "ballast", e.origAge);
-			if (type != null && (e.age >= 0f || e.ageApplied))
+			// Nur die Schotter-Textur des Weichenmodells tauschen (früher: Gleistyp + Meshes → zusätzliche Splines)
+			if (e.age >= 0f || e.ageApplied)
 			{
-				foreach (var t in new[] { w.through, w.diverge })
-					if (!TrackBuilder.ApplyType(t, type, out error)) return false;
+				SwitchMaterials.Apply(SwitchMaterials.GroupOf(w.junction), e.age, w.through.name);
 				e.ageApplied = e.age >= 0f;
+			}
+			if (e.leverSkin > 0 || e.leverApplied)
+			{
+				LeverSkins.Apply(SwitchMaterials.GroupOf(w.junction), e.leverSkin, w.through.name);
+				e.leverApplied = e.leverSkin > 0;
 			}
 			SwitchCoverBuilder.BuildCore(e.id, e.covered, w.toeStatic, w.yaw, w.throughEndLocal, w.divergesLeft, w.through.railType);
 			return true;
@@ -125,7 +127,7 @@ namespace TrackPlacer.World
 		/// <summary>Eintrag ohne Änderung wieder löschen (Original, keine Abdeckung).</summary>
 		public static void CleanUp(VanillaSwitchEdit e)
 		{
-			if (e.age < 0f && !e.covered) LayoutStore.Layout.vanillaSwitchEdits.Remove(e);
+			if (e.age < 0f && !e.covered && !e.terrain && e.leverSkin == 0) LayoutStore.Layout.vanillaSwitchEdits.Remove(e);
 		}
 	}
 }

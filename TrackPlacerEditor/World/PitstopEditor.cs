@@ -19,7 +19,7 @@ namespace TrackPlacer.World
 			new Dictionary<string, (LocoResourceModule, PitStopIndicators?)>();
 		private static readonly List<GameObject> s_knownVanillaRoots = new List<GameObject>();
 
-		public static void OnWorldUnloaded() { s_live.Clear(); s_knownVanillaRoots.Clear(); }
+		public static void OnWorldUnloaded() { s_live.Clear(); s_knownVanillaRoots.Clear(); s_parts.Clear(); s_modules = new LocoResourceModule[0]; s_modulesAt = -10f; }
 
 		public static string ResourceName(LocoResourceModule m) => m.resourceType switch
 		{
@@ -58,6 +58,124 @@ namespace TrackPlacer.World
 				if (d < bestD) { bestD = d; best = kv.Value.module; }
 			}
 			return (best, best != null && IsDisabled(best) ? IdOf(best) : null);
+		}
+
+		// Sichtbare Einzelteile je Modul (Transform + Mesh-Grenzen im eigenen Raum). Teile, die zu einem anderen
+		// (inneren) Modul gehören, zählen nur dort – sonst wäre ein Modul, das andere enthält, riesig.
+		private static readonly Dictionary<LocoResourceModule, List<(Transform t, Bounds b)>> s_parts =
+			new Dictionary<LocoResourceModule, List<(Transform, Bounds)>>();
+		private static LocoResourceModule[] s_modules = new LocoResourceModule[0];
+		private static float s_modulesAt = -10f;
+
+		private static List<(Transform t, Bounds b)> PartsOf(LocoResourceModule m)
+		{
+			if (s_parts.TryGetValue(m, out var list)) return list;
+			list = new List<(Transform, Bounds)>();
+			foreach (var mf in m.GetComponentsInChildren<MeshFilter>(true))
+			{
+				if (OwnerModule(mf.transform) != m) continue; // gehört zu einem inneren Modul
+				var rend = mf.GetComponent<MeshRenderer>();
+				if (rend == null || !rend.enabled) continue;
+				var mesh = CloneHelper.OriginalMesh(mf);
+				if (mesh == null) continue;
+				list.Add((mf.transform, mesh.bounds));
+			}
+			s_parts[m] = list;
+			return list;
+		}
+
+		/// <summary>Nächstes Modul nach oben (auch inaktive Objekte).</summary>
+		private static LocoResourceModule? OwnerModule(Transform t)
+		{
+			for (var p = t; p != null; p = p.parent)
+			{
+				var m = p.GetComponent<LocoResourceModule>();
+				if (m != null) return m;
+			}
+			return null;
+		}
+
+		/// <summary>Umrandung genau um die eigenen Teile des Moduls (in Modul-Ausrichtung).</summary>
+		public static List<Vector3> Outline(LocoResourceModule m)
+		{
+			Quaternion inv = Quaternion.Inverse(m.transform.rotation);
+			bool any = false; var lb = new Bounds();
+			foreach (var (t, b) in PartsOf(m))
+			{
+				if (t == null) continue;
+				for (int k = 0; k < 8; k++)
+				{
+					Vector3 c = new Vector3((k & 1) == 0 ? b.min.x : b.max.x, (k & 2) == 0 ? b.min.y : b.max.y, (k & 4) == 0 ? b.min.z : b.max.z);
+					Vector3 l = inv * (t.TransformPoint(c) - m.transform.position);
+					if (!any) { lb = new Bounds(l, Vector3.zero); any = true; } else lb.Encapsulate(l);
+				}
+			}
+			if (!any) return ObjectDisabler.WireBox(m.gameObject);
+			Quaternion rot = m.transform.rotation;
+			Vector3 origin = m.transform.position - GameAccess.OriginShift;
+			Vector3 mn = lb.min, mx = lb.max;
+			Vector3 P(int x, int y, int z) => origin + rot * new Vector3(x == 0 ? mn.x : mx.x, y == 0 ? mn.y : mx.y, z == 0 ? mn.z : mx.z);
+			return new List<Vector3>
+			{
+				P(0,0,0), P(1,0,0), P(1,0,1), P(0,0,1), P(0,0,0),
+				P(0,1,0), P(1,1,0), P(1,0,0), P(1,1,0),
+				P(1,1,1), P(1,0,1), P(1,1,1),
+				P(0,1,1), P(0,0,1), P(0,1,1), P(0,1,0),
+			};
+		}
+
+		/// <summary>
+		/// Service-Modul, das der Laser trifft – kein Fangradius:
+		///  1. trifft der Laser einen Collider eines Moduls, genau dieses (inneres Modul gewinnt);
+		///  2. sonst Strahltest gegen die Grenzen jedes einzelnen sichtbaren Teils (auch abgeschaltete Module).
+		/// hitDist = Abstand des ersten echten Treffers (Wand davor verdeckt das Modul).
+		/// </summary>
+		public static (LocoResourceModule? module, string? disabledId) PickModule(Ray worldRay, Transform? hit, float hitDist)
+		{
+			var direct = hit != null ? hit.GetComponentInParent<LocoResourceModule>() : null;
+			if (direct != null) return (direct, IsDisabled(direct) ? IdOf(direct) : null);
+
+			// Modulliste nur alle 2 s neu holen (FindObjectsOfType geht über die ganze Szene)
+			if (Time.unscaledTime - s_modulesAt > 2f) { s_modules = UnityEngine.Object.FindObjectsOfType<LocoResourceModule>(); s_modulesAt = Time.unscaledTime; }
+
+			LocoResourceModule? best = null;
+			float bestD = hitDist + 0.1f;
+			void Test(LocoResourceModule m)
+			{
+				if (m == null) return;
+				// grobe Vorauswahl: weiter als 15 m vom Strahl entfernt → überspringen
+				Vector3 to = m.transform.position - worldRay.origin;
+				float along = Vector3.Dot(to, worldRay.direction);
+				if (along < -15f || along > bestD + 15f || (to - worldRay.direction * along).sqrMagnitude > 225f) return;
+				foreach (var (t, b) in PartsOf(m))
+				{
+					if (t == null) continue;
+					Vector3 o = t.InverseTransformPoint(worldRay.origin);
+					Vector3 d = t.InverseTransformVector(worldRay.direction); // inkl. Skalierung → Abstand bleibt in Weltmetern
+					if (!RayBox(o, d, b, out float dist) || dist <= 0f) continue; // Laser beginnt im Teil: nicht nehmen
+					if (dist < bestD) { bestD = dist; best = m; }
+				}
+			}
+			foreach (var m in s_modules) Test(m);
+			foreach (var kv in s_live) Test(kv.Value.module);
+			return (best, best != null && IsDisabled(best) ? IdOf(best) : null);
+		}
+
+		/// <summary>Strahl gegen achsparallele Box (Slab-Test); t = Eintrittsabstand (0, wenn der Strahl innen beginnt).</summary>
+		private static bool RayBox(Vector3 o, Vector3 d, Bounds b, out float t)
+		{
+			float tmin = 0f, tmax = float.MaxValue;
+			for (int i = 0; i < 3; i++)
+			{
+				float min = b.min[i], max = b.max[i];
+				if (Mathf.Abs(d[i]) < 1e-6f) { if (o[i] < min || o[i] > max) { t = 0f; return false; } continue; }
+				float t1 = (min - o[i]) / d[i], t2 = (max - o[i]) / d[i];
+				if (t1 > t2) { float x = t1; t1 = t2; t2 = x; }
+				tmin = Mathf.Max(tmin, t1); tmax = Mathf.Min(tmax, t2);
+				if (tmin > tmax) { t = 0f; return false; }
+			}
+			t = tmin;
+			return true;
 		}
 
 		private static string? IdOf(LocoResourceModule m) => s_live.FirstOrDefault(kv => kv.Value.module == m).Key;
@@ -161,13 +279,15 @@ namespace TrackPlacer.World
 		/// <summary>Wurzel eines Pitstops zu einem getroffenen Teil (oder null).</summary>
 		public static GameObject? RootOf(Transform? hit)
 		{
-			for (var t = hit; t != null && t.parent != null; t = t.parent)
+			// Wurzel = direktes Elternobjekt des PitStopStation-Objekts. Nur direkte Kinder prüfen statt
+			// GetComponentInChildren über ganze Bahnhofs-/Szenenäste (das kostete bei jedem Laser-Wechsel Frames).
+			int depth = 0;
+			for (var t = hit; t != null && t.parent != null && depth < 12; t = t.parent, depth++)
 			{
-				var st = t.GetComponentInChildren<PitStopStation>(true);
-				if (st == null) continue;
-				var root = st.transform.parent != null ? st.transform.parent : st.transform;
-				if (t == root || t.IsChildOf(root)) return root.gameObject;
-				return null; // anderer Ast (z. B. ganze Bahnhofsgruppe)
+				if (CloneHelper.IsCollectorRoot(t)) break;
+				if (t.GetComponent<PitStopStation>() != null) return (t.parent != null ? t.parent : t).gameObject;
+				for (int c = 0; c < t.childCount; c++)
+					if (t.GetChild(c).GetComponent<PitStopStation>() != null) return t.gameObject;
 			}
 			return null;
 		}
@@ -251,10 +371,13 @@ namespace TrackPlacer.World
 			if (!GameAccess.TracksReady || index < 0 || index >= LayoutStore.Layout.pitstopModules.Count) return;
 			var e = LayoutStore.Layout.pitstopModules[index];
 			if (s_live.TryGetValue(e.id, out var l) && l.module != null) return;
+			string key = "pit:" + e.id;
+			if (!SourceRetry.ShouldTry(key, e.Position)) return;
 			var go = CloneHelper.Find(e.parentPath, e.name, e.Position, 1.5f)
 				?? CloneHelper.Find(e.parentPath, e.name, e.Position, 100000f);
 			var m = go != null ? go.GetComponent<LocoResourceModule>() : null;
-			if (m != null) Apply(e, m);
+			if (m != null) { SourceRetry.Succeeded(key); Apply(e, m); }
+			else SourceRetry.Failed(key);
 		}
 	}
 }
