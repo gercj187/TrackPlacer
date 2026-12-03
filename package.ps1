@@ -1,4 +1,4 @@
-param (
+﻿param (
     [switch]$NoArchive,
     [switch]$NoBuild,
     [string]$OutputDirectory = $PSScriptRoot
@@ -85,7 +85,10 @@ function Pack-Mod([string]$infoPath, [string]$csproj, [string]$dllName, [string[
     # info.json vor dem Build aktualisieren (auch die Kopie im Mods-Ordner trägt dann die neue Version)
     if ($modVersion -ne $oldVersion) {
         $modInfo.Version = $modVersion
-        $modInfo | ConvertTo-Json -Depth 100 | Set-Content -Path $infoPath -Encoding UTF8
+        # UTF-8 OHNE BOM schreiben: Set-Content -Encoding UTF8 setzt in Windows PowerShell 5 ein BOM (EF BB BF)
+        # an den Anfang – manche Mod-Manager können info.json dann nicht lesen.
+        $json = $modInfo | ConvertTo-Json -Depth 100
+        [System.IO.File]::WriteAllText((Resolve-Path $infoPath).Path, $json, (New-Object System.Text.UTF8Encoding($false)))
         Write-Host "Packe ${modId}: $oldVersion -> $modVersion" -ForegroundColor Yellow
     }
 
@@ -106,7 +109,9 @@ function Pack-Mod([string]$infoPath, [string]$csproj, [string]$dllName, [string[
     if (Test-Path $ZipOutDir) { Remove-Item $ZipOutDir -Recurse -Force }
     New-Item -Path $ZipOutDir -ItemType Directory -Force | Out-Null
 
-    Copy-Item -Path $infoPath -Destination (Join-Path $ZipOutDir "Info.json") -Force
+    # Info.json ins Paket – ein evtl. vorhandenes BOM (z. B. von Hand mit Editor gespeichert) dabei entfernen
+    $infoText = [System.IO.File]::ReadAllText((Resolve-Path $infoPath).Path).TrimStart([char]0xFEFF)
+    [System.IO.File]::WriteAllText((Join-Path $ZipOutDir "Info.json"), $infoText, (New-Object System.Text.UTF8Encoding($false)))
     Copy-Item -Path $dll -Destination $ZipOutDir -Force
     foreach ($optional in $extraFiles) {
         if (Test-Path $optional) { Copy-Item -Path $optional -Destination $ZipOutDir -Force }
