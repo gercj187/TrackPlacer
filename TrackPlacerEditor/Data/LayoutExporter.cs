@@ -62,6 +62,15 @@ namespace TrackPlacer.Data
 					AddText(zip, folder + "/Info.json", JsonConvert.SerializeObject(info, Formatting.Indented));
 					AddText(zip, folder + "/layout.json", JsonConvert.SerializeObject(LayoutStore.Layout, Formatting.Indented));
 					AddText(zip, folder + "/map_manifest.json", JsonConvert.SerializeObject(manifest, Formatting.Indented));
+					// Gelände (fertig berechnete Höhenpunkte) – TrackPlacerPlay liest sie einmal beim Start
+					string terrain = Path.Combine(editorModPath, World.TerrainShaper.CacheFileName);
+					if (File.Exists(terrain))
+					{
+						var entry = zip.CreateEntry(folder + "/" + World.TerrainShaper.CacheFileName, CompressionLevel.Optimal);
+						using var es = entry.Open();
+						using var fsT = File.OpenRead(terrain);
+						fsT.CopyTo(es);
+					}
 					AddText(zip, folder + "/README.txt",
 						$"{displayName}\r\nvon {author}\r\n\r\nTrack-Placer-Szene (nur Daten).\r\n"
 						+ "Benötigt die Mod „Track Placer Play“ (TrackPlacerPlay).\r\n"

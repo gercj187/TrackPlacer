@@ -27,6 +27,25 @@ namespace TrackPlacer.Data
 		public List<PlacedClone> clones = new List<PlacedClone>();
 		public List<PitstopModuleEdit> pitstopModules = new List<PitstopModuleEdit>();
 		public List<PlacedVegetationMask> vegetationMasks = new List<PlacedVegetationMask>();
+		public List<PlacedBridge> bridges = new List<PlacedBridge>();
+	}
+
+	/// <summary>Brücke (Viadukt aus Bogenfeldern) entlang einer eigenen Spline – Fahrbahnoberkante = Spline − 0,75 m.</summary>
+	public class PlacedBridge
+	{
+		public string id = Guid.NewGuid().ToString("N");
+		public float[] a = new float[3];
+		public float[] b = new float[3];
+		public float length;
+		public List<PlacedAnchor> anchors = new List<PlacedAnchor>();
+
+		public List<Anchor> ToAnchors()
+		{
+			var list = new List<Anchor>(anchors.Count);
+			foreach (var p in anchors)
+				list.Add(new Anchor { position = PlacedTrack.ToVec(p.p), handle1 = PlacedTrack.ToVec(p.h1), handle2 = PlacedTrack.ToVec(p.h2) });
+			return list;
+		}
 	}
 
 	/// <summary>Fläche ohne Vegetation (Gras, Büsche, Bäume) – Quadrat um die Mitte, gedreht um yaw.</summary>
@@ -123,7 +142,10 @@ namespace TrackPlacer.Data
 		public string origRail = "";
 		public string origBase = "";
 		public float origAge;
+		public bool terrain;
+		public int leverSkin;
 		[JsonIgnore] public bool ageApplied;
+		[JsonIgnore] public bool leverApplied;
 		[JsonIgnore] public Vector3 Mid => PlacedTrack.ToVec(mid);
 	}
 
@@ -139,6 +161,10 @@ namespace TrackPlacer.Data
 		public float age = -1f;
 		public string overlay = "";
 		public bool clearVegetation;
+		public bool terrain;
+		public float terrainWidth = 3.5f;
+		public float terrainSlope = 10f;
+		public float terrainMaxHeight = 8f;
 		[JsonIgnore] public Vector3 Mid => PlacedTrack.ToVec(mid);
 	}
 
@@ -204,6 +230,20 @@ namespace TrackPlacer.Data
 		public string number = "";
 		public string trackType = "";
 		public List<PlacedAnchor> anchors = new List<PlacedAnchor>();
+		/// <summary>Kuppe (+) / Wanne (−) in der Gleismitte in m (steckt bereits in den Ankern; für „Gleis ändern“).</summary>
+		public float bump;
+		/// <summary>Überhöhung in mm (0 = keine). Wird beim Bau auf die Gleispunkte angewendet.</summary>
+		public float cantMm;
+		/// <summary>Handle-Faktor eines Übergangsbogens (beide Enden eingerastet), 0 = unbekannt (Standard 1/3).</summary>
+		public float handle;
+		/// <summary>Gelände (Unity-Terrain) an das Gleis anpassen: Damm bzw. Einschnitt.</summary>
+		public bool terrain;
+		/// <summary>Halbe Breite des ebenen Planums ab Gleismitte (m).</summary>
+		public float terrainWidth = 3.5f;
+		/// <summary>Breite der Böschung, über die zum ursprünglichen Gelände übergeblendet wird (m).</summary>
+		public float terrainSlope = 10f;
+		/// <summary>Höchstens so viel auffüllen/abtragen (m); wo das Gleis höher/tiefer liegt (Brücke, Viadukt, Tunnel), bleibt das Gelände.</summary>
+		public float terrainMaxHeight = 8f;
 
 		[JsonIgnore] public Vector3 A => ToVec(a);
 		[JsonIgnore] public Vector3 B => ToVec(b);
@@ -243,6 +283,10 @@ namespace TrackPlacer.Data
 		/// <summary>Angezeigte Weichen-ID wie bei Spielweichen, z. B. „S-9001-HB“ (Bahnhof = nächster Bahnhof). Wird beim
 		/// ersten Bau vergeben und dann fest gespeichert.</summary>
 		public string switchId = "";
+		/// <summary>Gelände unter der Weiche anpassen (wie bei Gleisen).</summary>
+		public bool terrain;
+		/// <summary>Hebel-Skin: 0 = Original, 1–3 = Textur lever_skinN.png.</summary>
+		public int leverSkin;
 
 		[JsonIgnore] public Vector3 Position => PlacedTrack.ToVec(position);
 	}
@@ -321,6 +365,7 @@ namespace TrackPlacer.Data
 			layout.clones ??= new List<PlacedClone>();
 			layout.pitstopModules ??= new List<PitstopModuleEdit>();
 			layout.vegetationMasks ??= new List<PlacedVegetationMask>();
+			layout.bridges ??= new List<PlacedBridge>();
 		}
 
 		/// <summary>Weitere installierte Kartenexporte in denselben Runtime-Aufbau aufnehmen.</summary>
@@ -344,6 +389,7 @@ namespace TrackPlacer.Data
 			Layout.clones.AddRange(other.clones);
 			Layout.pitstopModules.AddRange(other.pitstopModules);
 			Layout.vegetationMasks.AddRange(other.vegetationMasks);
+			if (other.bridges != null) Layout.bridges.AddRange(other.bridges);
 			Changed?.Invoke();
 		}
 
