@@ -68,8 +68,10 @@ namespace TrackPlacer
 			MeshMaterialPatch.Apply();
 			SaveLoadPatch.Apply();
 			VanillaRemover.PatchGame();
+			SignalsCompat.Apply(); // DV Signals: Weichen mit freien Enden überspringen statt Absturz beim Laden
 			ObjectDisabler.StartRunner();
 			LayoutStore.Init(modEntry.Path);
+			TerrainShaper.Hook(); // Gelände schon beim Laden jeder Kachel anpassen
 			LayoutStore.Changed += PlacerSession.RebuildSaved;
 
 			modEntry.OnGUI = OnGUI;
@@ -95,6 +97,7 @@ namespace TrackPlacer
 				if (Settings.showInspector)
 					CommsRadioMode.Create(new InspectState(), laserColor: Color.cyan);
 				PlacerSession.OnWorldReady();
+				CloneSlots.Init(); // Klon-Ablage: Vorlagen-Verweis für CloneBuilder
 				Log("Funkgerät-Modus „3D Editor“ registriert.");
 
 				if (Settings.autoBuildOnLoad)
@@ -176,21 +179,37 @@ namespace TrackPlacer
 			GUILayout.BeginHorizontal();
 			GUILayout.Label(Tr.T("Name der Szene/ZIP-Datei", "Name of the scene/ZIP file"), GUILayout.Width(260));
 			s_exportName = GUILayout.TextField(s_exportName ?? "", GUILayout.Width(260));
-			if (GUILayout.Button(Tr.T("EXPORTIEREN", "EXPORT"), GUILayout.Width(150)))
+			if (GUILayout.Button(Tr.T("EXPORTIEREN", "EXPORT"), GUILayout.Width(150)) && !TerrainShaper.Precomputing)
 			{
-				if (LayoutExporter.Export(s_exportName, s_exportAuthor, modEntry.Path, out string path, out string error))
+				string cache = System.IO.Path.Combine(modEntry.Path, TerrainShaper.CacheFileName);
+				string name = s_exportName, author = s_exportAuthor, modPath = modEntry.Path;
+				void DoExport()
 				{
-					s_exportStatus = Tr.T("Export erstellt: ", "Export created: ") + path;
+					if (LayoutExporter.Export(name, author, modPath, out string path, out string error))
+						s_exportStatus = Tr.T("Export erstellt: ", "Export created: ") + path;
+					else
+						s_exportStatus = Tr.T("Export fehlgeschlagen: ", "Export failed: ") + error;
 					Log(s_exportStatus);
 				}
-				else
+				// Gelände zuerst weltweit berechnen, wenn es sich seit der letzten Datei geändert hat
+				if (TerrainShaper.CacheOutdated(cache))
 				{
-					s_exportStatus = Tr.T("Export fehlgeschlagen: ", "Export failed: ") + error;
-					Log(s_exportStatus);
+					s_exportStatus = Tr.T("Gelände wird weltweit berechnet, danach wird exportiert …", "Computing terrain worldwide, then exporting …");
+					if (!TerrainShaper.StartPrecompute(cache, (ok, msg) => { if (ok) DoExport(); else s_exportStatus = Tr.T("Gelände fehlgeschlagen: ", "Terrain failed: ") + msg; }))
+						DoExport();
 				}
+				else DoExport();
 			}
 			GUILayout.EndHorizontal();
 			if (!string.IsNullOrEmpty(s_exportStatus)) GUILayout.Label(s_exportStatus);
+			GUILayout.BeginHorizontal();
+			if (GUILayout.Button(Tr.T("Gelände weltweit berechnen", "Compute terrain worldwide"), GUILayout.Width(260)) && !TerrainShaper.Precomputing)
+				TerrainShaper.StartPrecompute(System.IO.Path.Combine(modEntry.Path, TerrainShaper.CacheFileName), (ok, msg) => Log(msg));
+			string tcache = System.IO.Path.Combine(modEntry.Path, TerrainShaper.CacheFileName);
+			GUILayout.Label(TerrainShaper.Precomputing ? TerrainShaper.PrecomputeStatus
+				: TerrainShaper.CacheOutdated(tcache) ? Tr.T("Gelände-Datei veraltet (wird beim Export neu berechnet)", "Terrain file outdated (recomputed on export)")
+				: Tr.T("Gelände-Datei aktuell", "Terrain file up to date"));
+			GUILayout.EndHorizontal();
 
 			GUILayout.BeginHorizontal();
 			if (GUILayout.Button(Tr.T("Alle bauen", "Build all"), GUILayout.Width(200)))
