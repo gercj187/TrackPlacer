@@ -2,12 +2,16 @@
     "Id":  "TrackPlacer",
     "DisplayName":  "TrackPlacerEditor",
     "Author":  "CJ187",
-    "Version":  "0.00.70",
+    "Version":  "0.00.72",
     "ManagerVersion":  "0.27.3",
     "AssemblyName":  "TrackPlacer.dll",
     "EntryMethod":  "TrackPlacer.Main.Load",
     "HomePage":  "https://www.nexusmods.com/derailvalley/mods/1811",
-    "Repository":  "https://github.com/gercj187/TrackPlacer/blob/main/repository.json",
-    "Requirements":  ["CommsRadioAPI"],
-    "LoadAfter":  ["CommsRadioAPI"]
+    "Repository":  "https://raw.githubusercontent.com/gercj187/TrackPlacer/refs/heads/main/repository.json",
+    "Requirements":  [
+                         "CommsRadioAPI"
+                     ],
+    "LoadAfter":  [
+                      "CommsRadioAPI"
+                  ]
 }
