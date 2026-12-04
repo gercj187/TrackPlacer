@@ -1,9 +1,11 @@
 {
-  "Id": "TrackPlacerScene_CJ187HarborReworked_c8bd6a24",
-  "DisplayName": "Harbor Reworked",
+  "Id": "TrackPlacerScene_HarborReworked",
+  "DisplayName": "Harbor_Reworked",
   "Author": "CJ187",
-  "Version": "1.0.0",
+  "Version": "1.00.00",
   "ManagerVersion": "0.27.3",
+  "HomePage": "https://www.nexusmods.com/derailvalley/mods/1892",
+  "Repository":  "https://raw.githubusercontent.com/gercj187/TrackPlacer/refs/heads/main/TrackPlacerScene_HarborReworked/repository.json",
   "Requirements": [
     "TrackPlacerPlay"
   ]
