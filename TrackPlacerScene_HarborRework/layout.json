@@ -63,7 +63,14 @@
             7.2127
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "c11df39810ce4b9a815a9221725f81de",
@@ -127,7 +134,14 @@
             -0.7446
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "db27346c2979488886604f8e07ce36bb",
@@ -225,7 +239,14 @@
             -10.957
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "dcebda98de394a7abe1bc691cda24332",
@@ -289,7 +310,14 @@
             -15.4094
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "7cd9097e76394bf9a437399052f185c7",
@@ -353,7 +381,14 @@
             -0.0173
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "ddfbdc67db234e33bff87f6c3a94c8fe",
@@ -417,7 +452,14 @@
             0.0539
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "5ce8b774d52644108970c9b411d8817f",
@@ -481,7 +523,14 @@
             -15.786
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "02be0b16a5a44edd8a42ec2138beb34f",
@@ -545,7 +594,14 @@
             -3.1631
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "f144b72eb5414cc9b926154c6c4f7fac",
@@ -609,7 +665,14 @@
             -7.4609
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "86bddd85cdb945e981eb12d1f7191457",
@@ -673,7 +736,14 @@
             41.9439
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "70d315342cdd4a3aa8faeb155501f00a",
@@ -737,7 +807,14 @@
             -0.2299
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "9b1f1bdaae974ddeb4917071f512d363",
@@ -801,7 +878,14 @@
             -0.1043
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "0a19f813d7084afc95bd36850e37677b",
@@ -865,7 +949,14 @@
             1.4488
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "ad419c12d9d14af3a27d87ddeb422a8b",
@@ -929,7 +1020,14 @@
             3.6395
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "b44521599f0b48bb93b79b7708f3cc4d",
@@ -993,7 +1091,14 @@
             -1.8303
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "593a7f3c98bf40d5ae4b83f0b1f82e54",
@@ -1057,7 +1162,14 @@
             3.4003
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "fb60716bef5a46349721297acf93a186",
@@ -1121,7 +1233,14 @@
             -31.6078
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "e45e4fc430ce4ed28cfd8d220499d022",
@@ -1185,7 +1304,14 @@
             -7.7972
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "7899dec6c1534855b20bd2e47e65814f",
@@ -1249,7 +1375,14 @@
             15.5507
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "b7003899bc674547a3e39a13961356dd",
@@ -1313,7 +1446,14 @@
             7.7746
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "1c1d64af360d4ca3ab3e3c8b428ad482",
@@ -1377,7 +1517,14 @@
             -15.55
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "1438043df99d489786f9d89911bb158c",
@@ -1441,7 +1588,14 @@
             0.2129
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "5a41573c0797450fb1727aafec2bba31",
@@ -1505,7 +1659,14 @@
             8.9045
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "17381b4a5ec44557b1fd3b1e9fe1d24b",
@@ -1569,7 +1730,14 @@
             11.0514
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "b95c73a734ce429cab8e5e3a510ab4f3",
@@ -1633,7 +1801,14 @@
             12.923
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "7750d5b98f864407b750571b44abf4cc",
@@ -1697,7 +1872,14 @@
             -0.0782
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "bebe4f9d80fd40b98350f40544026b7c",
@@ -1761,7 +1943,14 @@
             0.0604
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "5deac7d750ea41f9be355be9617755a0",
@@ -1825,7 +2014,14 @@
             0.051
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "92273b29e0ce4f90afb744984092cf86",
@@ -1889,7 +2085,14 @@
             -0.0586
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "c10b37de43e14d16968fc7bb115a1306",
@@ -1907,11 +2110,11 @@
       "sagitta": 0.0,
       "radius": 0.0,
       "length": 5.223097,
-      "railType": "Rail_000",
-      "baseType": "Gravel_000",
+      "railType": "Rail_050",
+      "baseType": "Gravel_050",
       "style": "ballast",
-      "age": 0.0,
-      "overlay": "",
+      "age": 50.0,
+      "overlay": "crossing",
       "overlayWidth": 0.0,
       "clearVegetation": false,
       "yardId": "",
@@ -1953,7 +2156,14 @@
             -0.018
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "af05fb40db3d4ba6988ff61e99c1f795",
@@ -2017,7 +2227,14 @@
             -0.4013
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "1f90f2e97d31468eb3c08c33908f8b99",
@@ -2081,7 +2298,14 @@
             -0.1543
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "16eeb6e3bb1e4614a7ae645d8a6c0217",
@@ -2145,7 +2369,14 @@
             0.0154
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "b9df8599db724e08a21e4605acfca3ef",
@@ -2209,7 +2440,14 @@
             -0.214
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "66578330625548b4a50d2a2299b116a7",
@@ -2273,7 +2511,14 @@
             -1.9896
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "0684bad577c24788a20526deebf685a6",
@@ -2337,7 +2582,14 @@
             -7.2359
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "7d33230e66054522b2eec0ea02d8bc2e",
@@ -2401,7 +2653,14 @@
             -34.8688
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "81b2553c7d7c49cd99aa80afd2c30626",
@@ -2465,7 +2724,14 @@
             -24.6581
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "394748f7808f4cf895a3bb2bac9ab7be",
@@ -2529,7 +2795,14 @@
             -0.2505
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "dda53bd699f941ecbffa66a0ac6ebfad",
@@ -2593,7 +2866,14 @@
             3.9154
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "32873d9211e94f99b3e7574fbfc1ead6",
@@ -2657,7 +2937,14 @@
             6.8174
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "ffbfa363697049188643a415d711edc0",
@@ -2721,7 +3008,14 @@
             7.7095
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "d7bb288cfe4d4aaa8f3ae0ba6d9e9476",
@@ -2785,7 +3079,14 @@
             5.0055
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "c1db1587ff7e41f68cdfd1e2808733a7",
@@ -2849,7 +3150,14 @@
             4.3287
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "de53c8ff69fe4bbe993ef9e2663ce4b3",
@@ -2913,7 +3221,14 @@
             14.5279
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "f54fd6f33fb342d3b08a432d144d56e5",
@@ -2977,7 +3292,14 @@
             15.5608
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "a951079b7839431fad037c8d894d7d7a",
@@ -3041,7 +3363,14 @@
             15.8724
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "4b32e1277c4745949a6ecc3814efb983",
@@ -3105,7 +3434,14 @@
             15.9859
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "24e458d735df43e3b30eb91468b96df4",
@@ -3169,7 +3505,14 @@
             15.5984
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "7999bfec93f44a4c9594b9a55e986e6b",
@@ -3233,7 +3576,14 @@
             14.7416
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "9e95211ab5ea460aaf738520ce262c47",
@@ -3297,7 +3647,14 @@
             13.5089
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "66db67d091b842c1a88e08acf1d254f5",
@@ -3361,7 +3718,14 @@
             11.8429
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "6ce25bc40d964082a6ef3bdf994562e8",
@@ -3425,7 +3789,14 @@
             9.7771
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "f204d38a7b6742a1a997c30efb8a8ae3",
@@ -3489,7 +3860,14 @@
             7.2551
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "4235ddf46f63419da9757270a7c07f62",
@@ -3553,7 +3931,14 @@
             4.6779
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "86ee801a813f45459ec906af4e4234cf",
@@ -3617,7 +4002,14 @@
             -0.1398
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "a1c1c2f75bd54da3b152786530af0d4f",
@@ -3681,7 +4073,14 @@
             -21.1048
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "3d75e306eb3d45a4aa0f5417e9d62625",
@@ -3745,7 +4144,14 @@
             -21.0048
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "cea9e2cd2e9f404f8ab58566c442fe8d",
@@ -3809,7 +4215,14 @@
             -7.8861
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "34409a2159ce4a63b17a0653b4bd4e0d",
@@ -3873,7 +4286,14 @@
             18.2364
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "f23804b25d2f48af93d89244cacb9bdf",
@@ -3937,7 +4357,14 @@
             23.1937
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "8ae182da19644948ba8eb34ebf15b74b",
@@ -4001,7 +4428,14 @@
             -43.2543
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "f6397a103fd242a1bd404b2c46e32ed3",
@@ -4065,7 +4499,14 @@
             7.8653
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "5a241eb16b724405b1171c64e71c7401",
@@ -4129,7 +4570,14 @@
             20.7477
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "f05a5830d34544fb9722a823b0ddb5ba",
@@ -4193,7 +4641,14 @@
             21.7705
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "22eaaeb4897440babaefd6010a68424c",
@@ -4257,7 +4712,14 @@
             63.5892
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "72ed851c2a954d64b1c104634adfcae5",
@@ -4321,7 +4783,14 @@
             -73.9929
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "81b255c7b2f5497dbcbd0d633e7e180c",
@@ -4385,7 +4854,14 @@
             -9.9638
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "daa5c19c2f554eabac94a4e9f133ada4",
@@ -4449,7 +4925,14 @@
             -10.4401
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "c8c98c91f6aa4cbc836525ac3a0cd781",
@@ -4513,7 +4996,14 @@
             101.6305
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "0757754f3a88458a999d7336080f7977",
@@ -4577,7 +5067,14 @@
             -8.5735
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "6013e23c34354a87a5cf49a595bad812",
@@ -4641,7 +5138,14 @@
             -114.9417
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "43a79a779a434439921ef6f07adcc50c",
@@ -4705,7 +5209,14 @@
             10.763
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "06ab7066424e4c28b4fa96890d57d489",
@@ -4769,7 +5280,14 @@
             -5.4362
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "306a4f53f1e04a41b2e54e9ed6157670",
@@ -4833,7 +5351,14 @@
             6.1667
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "511f3171b3e44b078de9ad05d470b4dd",
@@ -4897,7 +5422,14 @@
             15.2947
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "ab879a6c90c84a7a822d4f26a211ea14",
@@ -4961,7 +5493,14 @@
             22.3143
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "065746c8791d404c80df3ee1c370b964",
@@ -5025,7 +5564,14 @@
             0.2675
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "2f73828eb0e141a1af15b425bd8139ed",
@@ -5089,7 +5635,14 @@
             3.4774
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "bbfcf558e04c4a88ad2d6a38c9cef7d5",
@@ -5153,7 +5706,14 @@
             153.3353
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "c2fcf4438f8e42a78635eac1ec750459",
@@ -5217,7 +5777,14 @@
             12.1872
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "8a0ea7c0facb40a8927427cea8839e9e",
@@ -5281,7 +5848,14 @@
             142.7153
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "eeec604ca4a34944a3dc8916edd86b3c",
@@ -5345,7 +5919,14 @@
             -135.0966
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "5c2283570bdc4f108169ed0d86d7df28",
@@ -5409,7 +5990,14 @@
             -15.1255
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "ca52a88f8ac74bbd9d6a1e7552985053",
@@ -5473,7 +6061,14 @@
             -9.5646
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "8b075240ff744a939dbd554e1ddcbf5e",
@@ -5537,7 +6132,14 @@
             13.9038
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "5b3bd1aedeb649538c1622f7d1770d28",
@@ -5601,7 +6203,14 @@
             9.5626
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "d3d5981cf585487f8492e31e17a5394b",
@@ -5665,7 +6274,14 @@
             -13.1002
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "b528c93f7f814499baddbe3c1e111b3e",
@@ -5729,7 +6345,14 @@
             113.8611
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "1c8b93e25c8b4515b41699ae24004d62",
@@ -5793,7 +6416,14 @@
             3.29
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "204b820698044115b6d70b4d125c8304",
@@ -5857,7 +6487,14 @@
             -9.9932
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "1bd5a8fe2d0a4b19897f98036f94699b",
@@ -5921,7 +6558,14 @@
             94.0396
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "dab497189c294799906292ca0e5a9ccd",
@@ -5985,7 +6629,14 @@
             86.8095
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "0e5edcdf798c422ab5250a92a65084e8",
@@ -6049,7 +6700,14 @@
             79.564
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "7f86f985efe547b6b04e62b5e35458bf",
@@ -6113,7 +6771,14 @@
             -43.3949
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "750740f9757b43c5b6b974e210b5329a",
@@ -6177,7 +6842,14 @@
             -7.3257
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "663d370475724aeba80ee4e1b8a336c8",
@@ -6241,7 +6913,14 @@
             -14.7418
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "3c183ddf25a84a03a43ff10d1f97d571",
@@ -6305,7 +6984,14 @@
             16.2513
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "0cd8e9308ae744458c908f7637ca1269",
@@ -6369,7 +7055,14 @@
             -6.0574
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "6df62c49e0584db0aa8793890d2b23ba",
@@ -6433,7 +7126,14 @@
             23.6255
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "918cef7edce44c86823c6ae428de1cf3",
@@ -6497,7 +7197,14 @@
             97.6873
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "2a1f260f9d2c4c68bb2d32904ead890c",
@@ -6561,7 +7268,14 @@
             10.3133
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "a2414ecc540e4763a6298b232ec3a6c8",
@@ -6625,7 +7339,14 @@
             -123.9703
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "5e2ae115625b4565a5b16758d5c1e95e",
@@ -6689,7 +7410,14 @@
             -15.4062
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "a75a91fef402434b8146406729e16d7e",
@@ -6753,7 +7481,14 @@
             13.8589
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "551929b4bfd142cf8bbcec821aed9e8e",
@@ -6817,7 +7552,14 @@
             -10.3674
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "e2ac566e2ec2404eb7789ecdb0e7c768",
@@ -6881,7 +7623,14 @@
             -6.9282
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "9039dbd873b64dd8b12bc46650c39252",
@@ -6945,7 +7694,14 @@
             2.4922
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "ab074471c46c4c7aa47d7245123e503e",
@@ -7009,7 +7765,14 @@
             9.4624
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "76b615413d694ce38ba09bd3622e1cf6",
@@ -7073,7 +7836,14 @@
             10.5394
           ]
         }
-      ]
+      ],
+      "bump": 0.0,
+      "cantMm": 0.0,
+      "handle": 0.0,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     }
   ],
   "switches": [
@@ -7089,7 +7859,9 @@
       "selectedBranch": 0,
       "age": -1.0,
       "covered": false,
-      "switchId": "S-9001-HB"
+      "switchId": "S-9001-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "25eb13af155940c49587ccadb96ae7e7",
@@ -7103,7 +7875,9 @@
       "selectedBranch": 1,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9002-HB"
+      "switchId": "S-9002-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "6ff1a5b47ce5451e9f4f0adcce7c2720",
@@ -7117,7 +7891,9 @@
       "selectedBranch": 0,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9003-HB"
+      "switchId": "S-9003-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "3909e9dbb83f4ad39954d6edd3abcea8",
@@ -7131,7 +7907,9 @@
       "selectedBranch": 0,
       "age": -1.0,
       "covered": false,
-      "switchId": "S-9004-HB"
+      "switchId": "S-9004-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "90c79d0fd61c45348b5e7fefdc5ff2a6",
@@ -7145,7 +7923,9 @@
       "selectedBranch": 0,
       "age": -1.0,
       "covered": false,
-      "switchId": "S-9005-HB"
+      "switchId": "S-9005-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "e0f334d067b84abe93ed878a98933e15",
@@ -7159,7 +7939,9 @@
       "selectedBranch": 1,
       "age": -1.0,
       "covered": false,
-      "switchId": "S-9006-HB"
+      "switchId": "S-9006-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "1624038ef8d34525857afb2626fad85f",
@@ -7173,7 +7955,9 @@
       "selectedBranch": 0,
       "age": -1.0,
       "covered": false,
-      "switchId": "S-9007-HB"
+      "switchId": "S-9007-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "26c831c2b7504808a58de68594ac88d8",
@@ -7187,7 +7971,9 @@
       "selectedBranch": 0,
       "age": -1.0,
       "covered": false,
-      "switchId": "S-9008-HB"
+      "switchId": "S-9008-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "4cd4de1d474d4726a2a464d1192890f4",
@@ -7201,7 +7987,9 @@
       "selectedBranch": 1,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9009-HB"
+      "switchId": "S-9009-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "f54f86ba25ef4bd98f0b4feb21680b6a",
@@ -7215,21 +8003,9 @@
       "selectedBranch": 1,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9010-HB"
-    },
-    {
-      "id": "4382f32890974ed88747ddc8803a1e44",
-      "prefab": "junc-left",
-      "position": [
-        12967.7881,
-        113.3034,
-        2818.28076
-      ],
-      "yaw": 24.623,
-      "selectedBranch": 0,
-      "age": -1.0,
-      "covered": true,
-      "switchId": "S-9011-HB"
+      "switchId": "S-9010-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "2eaed3b6275f4ee7804ba40b5590d9c9",
@@ -7243,7 +8019,9 @@
       "selectedBranch": 1,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9012-HB"
+      "switchId": "S-9012-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "7aca875ba46d43408ab5d8453e241bfc",
@@ -7257,7 +8035,9 @@
       "selectedBranch": 1,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9013-HB"
+      "switchId": "S-9013-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "25d4350609ef4b0d98c85e25d3aaf6e7",
@@ -7271,7 +8051,9 @@
       "selectedBranch": 1,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9014-HB"
+      "switchId": "S-9014-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "e504014f271c4ffe8e71eaf148e4e198",
@@ -7285,7 +8067,9 @@
       "selectedBranch": 0,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9015-HB"
+      "switchId": "S-9015-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "68b0c1e26e0443a4a87e7d97b8be204e",
@@ -7299,7 +8083,9 @@
       "selectedBranch": 0,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9016-HB"
+      "switchId": "S-9016-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "e0a0cdf0687944b181fe867754556580",
@@ -7310,10 +8096,12 @@
         2836.854
       ],
       "yaw": 39.769,
-      "selectedBranch": 0,
+      "selectedBranch": 1,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9017-HB"
+      "switchId": "S-9017-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "c35fae2321304767b44a8653347517a7",
@@ -7327,7 +8115,9 @@
       "selectedBranch": 1,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9018-HB"
+      "switchId": "S-9018-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "a02b7fc520fc4d3ca73edf4b919d2ee6",
@@ -7341,7 +8131,9 @@
       "selectedBranch": 0,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9019-HB"
+      "switchId": "S-9019-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "8b32a80724694e8c881be10aa08cdae5",
@@ -7352,10 +8144,12 @@
         2990.45483
       ],
       "yaw": 24.892,
-      "selectedBranch": 0,
+      "selectedBranch": 1,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9020-HB"
+      "switchId": "S-9020-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "66edbadbfd9749df9569095e270d864e",
@@ -7369,7 +8163,9 @@
       "selectedBranch": 0,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9084-HB"
+      "switchId": "S-9084-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "1cefc50d7c354e588bfb06a05658bbaf",
@@ -7383,7 +8179,9 @@
       "selectedBranch": 0,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9085-HB"
+      "switchId": "S-9085-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "76953fad3c8c46b49b987fe4c42861e1",
@@ -7397,10 +8195,12 @@
       "selectedBranch": 1,
       "age": -1.0,
       "covered": true,
-      "switchId": "S-9086-HB"
+      "switchId": "S-9086-HB",
+      "terrain": false,
+      "leverSkin": 0
     },
     {
-      "id": "47f33959947e49efbdbcadd994c0191e",
+      "id": "ba7d86e4afd64dd7b7df2916dcf652f3",
       "prefab": "junc-left",
       "position": [
         12784.792,
@@ -7409,9 +8209,27 @@
       ],
       "yaw": -155.108,
       "selectedBranch": 0,
-      "age": -1.0,
+      "age": 50.0,
       "covered": true,
-      "switchId": "S-9109-HB"
+      "switchId": "S-9021-HB",
+      "terrain": false,
+      "leverSkin": 0
+    },
+    {
+      "id": "39a8b192c9e64731a5e4862bf0c5adfd",
+      "prefab": "junc-left",
+      "position": [
+        12967.7881,
+        113.3034,
+        2818.28076
+      ],
+      "yaw": 24.623,
+      "selectedBranch": 0,
+      "age": 50.0,
+      "covered": true,
+      "switchId": "S-9022-HB",
+      "terrain": false,
+      "leverSkin": 0
     }
   ],
   "buffers": [
@@ -8382,7 +9200,7 @@
       "id": "bce501070f5f4b4dad458f3e70318f8a",
       "position": [
         13189.2676,
-        119.136,
+        119.146,
         3286.46655
       ],
       "yaw": 114.94,
@@ -8463,7 +9281,7 @@
       "id": "99ccf0ff1f0743d5aa724d3ee384ae3d",
       "position": [
         13183.835,
-        119.136,
+        119.146,
         3289.02344
       ],
       "yaw": 114.538,
@@ -8544,7 +9362,7 @@
       "id": "92065859cdf245dc9b7520f65ab960cd",
       "position": [
         13179.3184,
-        119.139,
+        119.146,
         3291.126
       ],
       "yaw": 115.135,
@@ -8625,7 +9443,7 @@
       "id": "2855f97857634157962cee4dd44848df",
       "position": [
         12720.7715,
-        116.1269,
+        116.117,
         3283.32666
       ],
       "yaw": 294.512,
@@ -8670,7 +9488,11 @@
       "style": "rails",
       "age": 50.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "ee342155cb694cecbe96a092d62b94af",
@@ -8685,7 +9507,11 @@
       "style": "rails",
       "age": 50.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "afba979e1d584fa499d41c0abf8abf8a",
@@ -8700,7 +9526,11 @@
       "style": "rails",
       "age": 50.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "46f508489757497a87df23e1288a7297",
@@ -8715,7 +9545,11 @@
       "style": "rails",
       "age": 50.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "555d523003ba4f988e9b8b1c8fc8d200",
@@ -8730,7 +9564,11 @@
       "style": "rails",
       "age": 50.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "8bd4dd6e803647aeb745567a1b160c32",
@@ -8745,7 +9583,11 @@
       "style": "rails",
       "age": 50.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "f894551ee3174ab79542ab7929f9f2fe",
@@ -8760,7 +9602,11 @@
       "style": "rails",
       "age": 50.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "693ee1fae00e435189226ba2d64ad093",
@@ -8775,7 +9621,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "1f59b03e9c02409f859049267f542cd4",
@@ -8790,7 +9640,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "5ad49f49773d4e5ebe2702023e596dc4",
@@ -8805,7 +9659,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "434cbab09e8d4e43a5a2728197ce1dcd",
@@ -8820,7 +9678,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "d57834699c044ff2a2428c780265c290",
@@ -8835,7 +9697,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "c3938e7a5e1844749fe96d3643facac4",
@@ -8850,7 +9716,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "d8a73b3c92f946068a35f192f64f307d",
@@ -8865,7 +9735,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "61793c2776ea4a0a9a981b1005450379",
@@ -8880,7 +9754,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "b597b788994e49529bc9645fc790ccfb",
@@ -8895,7 +9773,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "6fb92f1460494a9c882d6cd6cf074a69",
@@ -8910,7 +9792,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "210dde4781df4dde82107b032ee3fb75",
@@ -8925,7 +9811,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "4ccd68a7e4a8466581e71b3dc9097274",
@@ -8940,7 +9830,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "ffa6f9eed5fe40aba363b514d6dad603",
@@ -8955,7 +9849,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "bfeb7a50c74f47cb8ffe15cca5df04fe",
@@ -8970,7 +9868,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "015f7c2daa4e4bb08f00fb88121cc718",
@@ -8985,7 +9887,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "fca74be22f0f4fd797ec229c2a40db50",
@@ -9000,7 +9906,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "21a017b6fa294790855f1743c6e752fd",
@@ -9015,7 +9925,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "939b5bce31af42948282220e92c9c07f",
@@ -9030,7 +9944,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "f7a1c0326e7949ceb76c521db859e88f",
@@ -9045,7 +9963,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "63d74360f0214f719c0ea18628022c20",
@@ -9060,7 +9982,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "582345c50ec24ae9953d2350aed625ba",
@@ -9075,7 +10001,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "e17477133f4c4d258c2b51835e36a136",
@@ -9090,7 +10020,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "3a02785432af431888d45fd922ff5ca6",
@@ -9105,7 +10039,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "792316607cc640b5b0ce369e3f412120",
@@ -9120,7 +10058,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "c1d30370ba3c4a2c9a70280e34970eaf",
@@ -9135,7 +10077,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "989237d6f9f24e3083830ffda4ff03a3",
@@ -9150,7 +10096,11 @@
       "style": "ballast",
       "age": 0.0,
       "overlay": "",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "4b7582773bb64e55ba111818632ffefc",
@@ -9165,7 +10115,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "0e70d228051e4ff5aa885e11fb288b65",
@@ -9180,7 +10134,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "feeffe0b68474b17a871584565493748",
@@ -9195,7 +10153,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "fad1e1900ff0429881036a88ddd7176d",
@@ -9210,7 +10172,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "ccf2b701e39d4c28a51bd2bca03245cc",
@@ -9225,7 +10191,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "c12406ada7094b71b4ac4e35456681b3",
@@ -9240,7 +10210,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     },
     {
       "id": "bc1939beb6044bfeb296ed9901b78b7e",
@@ -9255,7 +10229,11 @@
       "style": "ballast",
       "age": 50.0,
       "overlay": "crossing",
-      "clearVegetation": false
+      "clearVegetation": false,
+      "terrain": false,
+      "terrainWidth": 3.5,
+      "terrainSlope": 10.0,
+      "terrainMaxHeight": 8.0
     }
   ],
   "vanillaSwitchEdits": [
@@ -9271,7 +10249,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "8443692f225846e2a40de746d315c0aa",
@@ -9285,7 +10265,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "663b3183c2e644e18fe9a3ff15485898",
@@ -9299,7 +10281,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "b00862e4a6054811b278f2a31d1f694d",
@@ -9313,7 +10297,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "62358585a67b4b3fb1ad2cfe4c64c81e",
@@ -9327,7 +10313,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "ee145e4b865d42ddb651889f9ea7edb7",
@@ -9341,7 +10329,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "930c946e0deb473da130b4f7609bc5de",
@@ -9355,7 +10345,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "21a2bb9e84be403fb090d7988b45c8fd",
@@ -9369,7 +10361,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "80b87a14218e4d138078497226a41e30",
@@ -9383,7 +10377,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "4b46400487254c06aeb9c147447e479c",
@@ -9397,7 +10393,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "87ac6732dd004863aed6c4d270fcecd2",
@@ -9411,7 +10409,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "5906a0f3870a4a56ab4aab02109fc940",
@@ -9425,7 +10425,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "da5508f943594d3e84767e11d7a1bc96",
@@ -9439,7 +10441,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "55fd80e9f90744a58b793dfbc6af6a96",
@@ -9453,7 +10457,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "3a86e53e216c41959612c8594aa175c2",
@@ -9467,7 +10473,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     },
     {
       "id": "ed29ed57fc7342e6a35846b70c714b30",
@@ -9481,7 +10489,9 @@
       "covered": true,
       "origRail": "Rail_000",
       "origBase": "Gravel_000",
-      "origAge": 0.0
+      "origAge": 0.0,
+      "terrain": false,
+      "leverSkin": 0
     }
   ],
   "vanillaMachines": [
@@ -9733,6 +10743,16 @@
         12758.4561,
         113.0821,
         3320.70728
+      ]
+    },
+    {
+      "id": "fb3c71bc4e1c4a1fa1615ddfa7d76421",
+      "parentPath": "origin_shift_parent/[railway]/[TP]_clone_604cf4b69456466ca3fb02b3166b72c5",
+      "name": "ServiceStationMarker-open",
+      "position": [
+        12600.7852,
+        113.123,
+        3467.52612
       ]
     }
   ],
@@ -10224,26 +11244,6 @@
       ]
     },
     {
-      "id": "c45b998eaf734c2f94a97c3450c16302",
-      "srcParentPath": "origin_shift_parent/RefillStations/PitstopOilRefinery",
-      "srcName": "GeneralServiceStation",
-      "srcPosition": [
-        6352.712,
-        143.82,
-        11022.3955
-      ],
-      "position": [
-        12604.251,
-        113.066,
-        3468.165
-      ],
-      "yaw": 353.0,
-      "keepVegetation": false,
-      "replacesSource": false,
-      "noCompanions": false,
-      "disabledColliders": []
-    },
-    {
       "id": "db24711478db40ab85256b4e5155494b",
       "srcParentPath": "Far__x12_z2_LFS/Far_Liquids Bay/Props (1)",
       "srcName": "Guardhouse",
@@ -10604,26 +11604,6 @@
       "disabledColliders": []
     },
     {
-      "id": "3b3f56b7e53d40dd9e5f041f49973718",
-      "srcParentPath": "origin_shift_parent/RefillStations/PitstopHarbor/CoalServiceStation02",
-      "srcName": "ServiceStationMarker-open",
-      "srcPosition": [
-        12714.6973,
-        112.937,
-        3594.70215
-      ],
-      "position": [
-        12599.917,
-        112.968,
-        3468.70264
-      ],
-      "yaw": 270.0,
-      "keepVegetation": false,
-      "replacesSource": false,
-      "noCompanions": false,
-      "disabledColliders": []
-    },
-    {
       "id": "d92f2df3b4374d98bc46f52795e7eb4d",
       "srcParentPath": "Far__x12_z2_LFS/Far_City Grid/Fences (1)",
       "srcName": "SolidWall01_x12_Concrete",
@@ -10842,9 +11822,214 @@
       "replacesSource": false,
       "noCompanions": false,
       "disabledColliders": []
+    },
+    {
+      "id": "604cf4b69456466ca3fb02b3166b72c5",
+      "srcParentPath": "origin_shift_parent/RefillStations/PitstopHarbor",
+      "srcName": "GeneralServiceStation",
+      "srcPosition": [
+        12781.5146,
+        113.165,
+        3575.53149
+      ],
+      "position": [
+        12604.3877,
+        113.163,
+        3468.49683
+      ],
+      "yaw": 264.0,
+      "keepVegetation": false,
+      "replacesSource": false,
+      "noCompanions": false,
+      "disabledColliders": []
     }
   ],
-  "pitstopModules": [],
+  "pitstopModules": [
+    {
+      "id": "29d82c70c2c74c0c9d1489feef6e0dbb",
+      "parentPath": "origin_shift_parent/[railway]/[TP]_clone_604cf4b69456466ca3fb02b3166b72c5",
+      "name": "ElectricChargeLocoResourceModule",
+      "position": [
+        12604.52,
+        113.223,
+        3469.30273
+      ],
+      "resource": "ElectricCharge",
+      "disabled": true,
+      "hasTransform": false,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localEuler": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "a2bf29c0fc634c70ab2f74a54254bb18",
+      "parentPath": "origin_shift_parent/[railway]/[TP]_clone_604cf4b69456466ca3fb02b3166b72c5",
+      "name": "Wheels",
+      "position": [
+        12603.9609,
+        113.223,
+        3467.04541
+      ],
+      "resource": "Wheels_DMG",
+      "disabled": true,
+      "hasTransform": false,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localEuler": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "21bdca3dc6aa4844a2626008538507c5",
+      "parentPath": "origin_shift_parent/[railway]/[TP]_clone_604cf4b69456466ca3fb02b3166b72c5",
+      "name": "Body",
+      "position": [
+        12603.8789,
+        113.223,
+        3466.71362
+      ],
+      "resource": "Car_DMG",
+      "disabled": true,
+      "hasTransform": false,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localEuler": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "b0a44e18c74149e0bee163c2abecadfa",
+      "parentPath": "origin_shift_parent/[railway]/[TP]_clone_604cf4b69456466ca3fb02b3166b72c5",
+      "name": "Electrical powertrain",
+      "position": [
+        12604.125,
+        113.223,
+        3467.70972
+      ],
+      "resource": "ElectricalPowertrain_DMG",
+      "disabled": true,
+      "hasTransform": false,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localEuler": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "9a0fbd284ff543f89432c45695d21a70",
+      "parentPath": "origin_shift_parent/[railway]/[TP]_clone_604cf4b69456466ca3fb02b3166b72c5",
+      "name": "Mechanical powertrain",
+      "position": [
+        12604.043,
+        113.223,
+        3467.3772
+      ],
+      "resource": "MechanicalPowertrain_DMG",
+      "disabled": true,
+      "hasTransform": false,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localEuler": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "847a4f2157ae42369b0fd3ec324ef8b2",
+      "parentPath": "origin_shift_parent/[railway]/[TP]_clone_604cf4b69456466ca3fb02b3166b72c5",
+      "name": "Diesel",
+      "position": [
+        12603.6328,
+        113.223,
+        3465.71777
+      ],
+      "resource": "Fuel",
+      "disabled": false,
+      "hasTransform": true,
+      "localPosition": [
+        0.1191,
+        -0.013,
+        -1.3833
+      ],
+      "localEuler": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "197c78416c9d4bd48d1bf4c6adb10958",
+      "parentPath": "origin_shift_parent/[railway]/[TP]_clone_604cf4b69456466ca3fb02b3166b72c5",
+      "name": "Sand",
+      "position": [
+        12603.8359,
+        113.243,
+        3465.85034
+      ],
+      "resource": "Sand",
+      "disabled": true,
+      "hasTransform": false,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localEuler": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "ea362807cb9c46c9a2566237467d9314",
+      "parentPath": "origin_shift_parent/[railway]/[TP]_clone_604cf4b69456466ca3fb02b3166b72c5",
+      "name": "Oil",
+      "position": [
+        12603.918,
+        113.243,
+        3466.18213
+      ],
+      "resource": "Oil",
+      "disabled": true,
+      "hasTransform": false,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localEuler": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
   "vegetationMasks": [
     {
       "id": "0b79edbf67d148afb2feefe535592f13",
@@ -10906,5 +12091,6 @@
       "radius": 2.5,
       "yaw": 192.3
     }
-  ]
+  ],
+  "bridges": []
 }
