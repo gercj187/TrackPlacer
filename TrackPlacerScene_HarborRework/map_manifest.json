@@ -1,0 +1,9 @@
+{
+  "format": "TrackPlacerMap",
+  "version": 2,
+  "name": "Harbor Rewoked",
+  "author": "CJ187",
+  "exportedUtc": "2026-11-01T12:24:36.8788715Z",
+  "sourceLayoutVersion": 2,
+  "requires": "TrackPlacerPlay"
+}

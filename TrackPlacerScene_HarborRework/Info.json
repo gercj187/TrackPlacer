@@ -1,0 +1,10 @@
+{
+  "Id": "TrackPlacerScene_CJ187HarborReworked_c8bd6a24",
+  "DisplayName": "Harbor Reworked",
+  "Author": "CJ187",
+  "Version": "1.0.0",
+  "ManagerVersion": "0.27.3",
+  "Requirements": [
+    "TrackPlacerPlay"
+  ]
+}
