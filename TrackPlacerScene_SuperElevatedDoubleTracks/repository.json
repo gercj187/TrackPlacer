@@ -1,0 +1,10 @@
+{
+	"Releases": [
+		{
+			"Id": "CustomLocoLicenses",
+			"Version": "1.00.00",
+			"DownloadUrl": "https://github.com/gercj187/CustomLocoLicenses/releases/download/CustomLocoLicenses/CustomLocoLicenses_v1.00.00.zip",
+			"changelog": "initial release"
+		}
+	]
+}
