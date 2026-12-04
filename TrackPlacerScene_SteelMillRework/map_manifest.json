@@ -1,0 +1,9 @@
+{
+  "format": "TrackPlacerMap",
+  "version": 2,
+  "name": "SteelMill_Rework",
+  "author": "CJ187",
+  "exportedUtc": "2026-12-03T11:58:46.4285455Z",
+  "sourceLayoutVersion": 3,
+  "requires": "TrackPlacerPlay"
+}
