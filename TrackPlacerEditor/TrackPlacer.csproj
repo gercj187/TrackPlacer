@@ -23,6 +23,12 @@
 		<UmmDll Condition="!Exists('$(UmmDll)')">$(DvManaged)\UnityModManager.dll</UmmDll>
 		<HarmonyDll>$(DvManaged)\UnityModManager\0Harmony.dll</HarmonyDll>
 		<HarmonyDll Condition="!Exists('$(HarmonyDll)')">$(DvManaged)\0Harmony.dll</HarmonyDll>
+
+		<!-- Optional: Mod „DV Signals“ für eigene Signale. Gefunden → Konstante DVSIGNALS, sonst ohne Signal-Werkzeuge. -->
+		<SignalsDir>$(DvInstallDir)\Mods\DVSignals</SignalsDir>
+		<SignalsDir Condition="!Exists('$(SignalsDir)\Signals.Game.dll')">$(DvInstallDir)\Mods\Signals</SignalsDir>
+		<SignalsDir Condition="!Exists('$(SignalsDir)\Signals.Game.dll')">$(DvInstallDir)\Mods.inactive\DVSignals</SignalsDir>
+		<DefineConstants Condition="Exists('$(SignalsDir)\Signals.Game.dll')">$(DefineConstants);DVSIGNALS</DefineConstants>
 	</PropertyGroup>
 
 	<Target Name="CheckDvPaths" BeforeTargets="ResolveAssemblyReferences">
@@ -30,6 +36,11 @@
 		<Error Condition="!Exists('$(UmmDll)')" Text="UnityModManager.dll nicht gefunden (gesucht: $(UmmDll))." />
 		<Error Condition="!Exists('$(CommsRadioDir)\CommsRadioAPI.dll')" Text="CommsRadioAPI.dll weder in Mods noch in Mods.inactive gefunden." />
 	</Target>
+
+	<ItemGroup Condition="Exists('$(SignalsDir)\Signals.Game.dll')">
+		<Reference Include="Signals.Game"><HintPath>$(SignalsDir)\Signals.Game.dll</HintPath><Private>false</Private></Reference>
+		<Reference Include="Signals.Common"><HintPath>$(SignalsDir)\Signals.Common.dll</HintPath><Private>false</Private></Reference>
+	</ItemGroup>
 
 	<ItemGroup>
 		<!-- Damit net48 auch ohne installiertes Targeting Pack baut -->

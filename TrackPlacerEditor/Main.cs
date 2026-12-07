@@ -1,6 +1,7 @@
 using System;
 using CommsRadioAPI;
 using TrackPlacer.Data;
+using TrackPlacer.Multiplayer;
 using TrackPlacer.Radio;
 using TrackPlacer.World;
 using UnityEngine;
@@ -18,6 +19,8 @@ namespace TrackPlacer
 		public float minLength = 5f;
 		public float maxDistance = 300f;     // Laser-Reichweite
 		public bool invertScroll = false;
+		public bool cameraLevelFix = false;  // optional: Kamera im Fahrzeug exakt mitneigen, außerhalb gerade halten
+		public float cameraLevelMax = 15f;   // bis zu diesem Rollwinkel (°) gerade halten
 		public float snapRadius = 2.5f;      // Einrasten an freien Gleisenden
 		public bool showUnbuiltPreview = true; // nicht gebaute Gleise als blaue Linien
 		public bool autoBuildOnLoad = true;
@@ -47,6 +50,8 @@ namespace TrackPlacer
 		private static string s_exportName = "Meine Kartenänderung";
 		private static string s_exportAuthor = "TrackPlacerExporter";
 		private static string s_exportStatus = "";
+		private static float s_resetArmedUntil;   // Sicherheitsabfrage „Alles zurücksetzen“: zweiter Klick bis zu diesem Zeitpunkt
+		private static string s_resetStatus = "";
 
 		public static void Log(string msg) => Mod?.Logger.Log(msg);
 
@@ -65,6 +70,9 @@ namespace TrackPlacer
 			}
 
 			Tr.Override = Settings.language;
+			CameraLevelFix.Enabled = Settings.cameraLevelFix;
+			CameraLevelFix.MaxRoll = Settings.cameraLevelMax;
+			CameraLevelFix.Ensure();
 			MeshMaterialPatch.Apply();
 			SaveLoadPatch.Apply();
 			VanillaRemover.PatchGame();
@@ -97,6 +105,10 @@ namespace TrackPlacer
 				if (Settings.showInspector)
 					CommsRadioMode.Create(new InspectState(), laserColor: Color.cyan);
 				PlacerSession.OnWorldReady();
+				// Multiplayer (optional): Weichen-Sync und Szenen-Abgleich. Der Editor meldet keine Pflicht-Kompatibilität an,
+				// damit Mitspieler mit TrackPlacerPlay nicht auch den Editor installieren müssen.
+				MpCompat.SceneSummary = "Editor";
+				MpCompat.Init(registerCompatibility: false);
 				CloneSlots.Init(); // Klon-Ablage: Vorlagen-Verweis für CloneBuilder
 				Log("Funkgerät-Modus „3D Editor“ registriert.");
 
@@ -133,6 +145,16 @@ namespace TrackPlacer
 			Settings.maxDistance = FloatField(Tr.T("Laser-Reichweite (m)", "Laser range (m)"), Settings.maxDistance);
 			Settings.snapRadius = FloatField(Tr.T("Einrasten an Gleisenden bis (m)", "Snap to track ends up to (m)"), Settings.snapRadius);
 			Settings.invertScroll = GUILayout.Toggle(Settings.invertScroll, Tr.T(" Mausrad umkehren", " Invert mouse wheel"));
+			Settings.cameraLevelFix = GUILayout.Toggle(Settings.cameraLevelFix, Tr.T(" Kameraneigung in Überhöhungen (im Fahrzeug exakt mitneigen, außerhalb gerade)", " Camera tilt on superelevation (tilt exactly with the vehicle, level outside)"));
+			if (Settings.cameraLevelFix)
+			{
+				GUILayout.BeginHorizontal();
+				GUILayout.Label(Tr.T($"   Ausgleich bis {Settings.cameraLevelMax:0}°", $"   adjust up to {Settings.cameraLevelMax:0}°"), GUILayout.Width(160));
+				Settings.cameraLevelMax = Mathf.Round(GUILayout.HorizontalSlider(Settings.cameraLevelMax, 5f, 30f, GUILayout.Width(200)));
+				GUILayout.EndHorizontal();
+			}
+			CameraLevelFix.Enabled = Settings.cameraLevelFix;
+			CameraLevelFix.MaxRoll = Settings.cameraLevelMax;
 			Settings.autoBuildOnLoad = GUILayout.Toggle(Settings.autoBuildOnLoad, Tr.T(" Gleise beim Laden automatisch bauen", " Build tracks automatically on load"));
 			GUILayout.BeginHorizontal();
 			GUILayout.Label(Tr.T("Abdeckung: Material-Name (leer = auto)", "Cover: material name (empty = auto)"), GUILayout.Width(260));
@@ -202,6 +224,8 @@ namespace TrackPlacer
 			}
 			GUILayout.EndHorizontal();
 			if (!string.IsNullOrEmpty(s_exportStatus)) GUILayout.Label(s_exportStatus);
+			if (GUILayout.Button(Tr.T("Export-Ordner öffnen", "Open export folder"), GUILayout.Width(260)))
+				OpenFolder(System.IO.Path.Combine(modEntry.Path, "Exports"));
 			GUILayout.BeginHorizontal();
 			if (GUILayout.Button(Tr.T("Gelände weltweit berechnen", "Compute terrain worldwide"), GUILayout.Width(260)) && !TerrainShaper.Precomputing)
 				TerrainShaper.StartPrecompute(System.IO.Path.Combine(modEntry.Path, TerrainShaper.CacheFileName), (ok, msg) => Log(msg));
@@ -237,6 +261,68 @@ namespace TrackPlacer
 			if (GUILayout.Button(Tr.T("Datei neu laden", "Reload file"), GUILayout.Width(200)))
 				LayoutStore.Load();
 			GUILayout.EndHorizontal();
+
+			DrawResetButton();
+		}
+
+		/// <summary>Ordner im Windows-Explorer öffnen (wird bei Bedarf angelegt).</summary>
+		private static void OpenFolder(string path)
+		{
+			try
+			{
+				System.IO.Directory.CreateDirectory(path);
+				System.Diagnostics.Process.Start("explorer.exe", "\"" + path + "\"");
+			}
+			catch (Exception e)
+			{
+				Log("Ordner nicht geöffnet: " + e.Message);
+				Application.OpenURL("file:///" + path.Replace('\\', '/'));
+			}
+		}
+
+		/// <summary>
+		/// Roter Knopf „Alles zurücksetzen“ mit Sicherheitsabfrage: erster Klick schaltet scharf (5 s, fetter roter Hinweis),
+		/// zweiter Klick innerhalb dieser Zeit leert placed_tracks.json (vorher Sicherungskopie).
+		/// </summary>
+		private static void DrawResetButton()
+		{
+			GUILayout.Space(10);
+			float now = Time.realtimeSinceStartup;
+			bool armed = now < s_resetArmedUntil;
+			Color bg = GUI.backgroundColor, fg = GUI.contentColor;
+			GUI.backgroundColor = new Color(0.9f, 0.1f, 0.1f);
+			GUI.contentColor = Color.white;
+			bool click = GUILayout.Button(armed
+				? Tr.T($"JETZT WIRKLICH ZURÜCKSETZEN ({Mathf.CeilToInt(s_resetArmedUntil - now)} s)", $"REALLY RESET NOW ({Mathf.CeilToInt(s_resetArmedUntil - now)} s)")
+				: Tr.T("Alles zurücksetzen (placed_tracks.json leeren)", "Reset everything (clear placed_tracks.json)"), GUILayout.Width(360));
+			GUI.backgroundColor = bg;
+			GUI.contentColor = fg;
+
+			if (click && !armed)
+			{
+				s_resetArmedUntil = now + 5f;
+				s_resetStatus = "";
+			}
+			else if (click && armed)
+			{
+				s_resetArmedUntil = 0f;
+				ObjectDisabler.EnableAll(); // ausgeblendete Objekte sofort wieder einblenden
+				if (LayoutStore.ResetAll(out string backup, out string error))
+				{
+					PlacerSession.RebuildSaved();
+					s_resetStatus = Tr.T(
+						"Zurückgesetzt. Sicherung: " + backup + "\nAlles ist nach dem Neuladen des Spielstands wieder original (eigene Gleise, entfernte Originale, Gelände, Klone).",
+						"Reset done. Backup: " + backup + "\nEverything is original again after reloading the save (own tracks, removed originals, terrain, clones).");
+				}
+				else s_resetStatus = Tr.T("Zurücksetzen fehlgeschlagen: ", "Reset failed: ") + error;
+				Log(s_resetStatus);
+			}
+
+			if (now < s_resetArmedUntil)
+				GUILayout.Label(Tr.T(
+					"<size=16><b><color=#ff2020>ACHTUNG: Noch einmal klicken innerhalb von 5 Sekunden leert placed_tracks.json – ALLE Änderungen werden auf Original zurückgesetzt!</color></b></size>",
+					"<size=16><b><color=#ff2020>WARNING: Click again within 5 seconds to clear placed_tracks.json – ALL changes are reset to original!</color></b></size>"));
+			if (!string.IsNullOrEmpty(s_resetStatus)) GUILayout.Label(s_resetStatus);
 		}
 
 		// Eingabepuffer, damit man "0," tippen kann, ohne dass das Feld sofort umformatiert wird
