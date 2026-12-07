@@ -28,6 +28,56 @@ namespace TrackPlacer.Data
 		public List<PitstopModuleEdit> pitstopModules = new List<PitstopModuleEdit>();
 		public List<PlacedVegetationMask> vegetationMasks = new List<PlacedVegetationMask>();
 		public List<PlacedBridge> bridges = new List<PlacedBridge>();
+		/// <summary>Eigene Änderungen an den Signalen der Mod DV Signals (entfernte automatische + eigene Signale).</summary>
+		public List<PlacedSignalEdit> signalEdits = new List<PlacedSignalEdit>();
+		/// <summary>Eigene Streckenschilder des Spiels (Geschwindigkeit, Ankündigung, Steigung).</summary>
+		public List<PlacedSpeedSign> speedSigns = new List<PlacedSpeedSign>();
+	}
+
+	/// <summary>Streckenschild (Art = DV.Signs.SignType, z. B. SpeedLimit; Wert in km/h bzw. % Steigung).</summary>
+	public class PlacedSpeedSign
+	{
+		public string id = Guid.NewGuid().ToString("N");
+		public float[] position = new float[3];   // Fußpunkt am Boden (statisch)
+		public float yaw;
+		public string kind = "SpeedLimit";
+		public float value = 60f;
+		[JsonIgnore] public Vector3 Position => PlacedTrack.ToVec(position);
+	}
+
+	/// <summary>
+	/// Änderung an den Signalen von DV Signals. kind = "remove": automatisches Signal an position/yaw entfernen.
+	/// kind = "add": eigenes Signal am Gleispunkt position, Fahrtrichtung dirOut (entlang der Gleis-Punkte), Art type
+	/// (Mainline, Entry, Exit, ExitPax, ExitMainline, Diverging, JunctionLeft/Right, Shunting, ShuntingMajor,
+	/// ShuntingJunction, Distant, Repeater).
+	/// </summary>
+	public class PlacedSignalEdit
+	{
+		public string id = Guid.NewGuid().ToString("N");
+		public string kind = "add";
+		public float[] position = new float[3];
+		public float yaw;
+		public string trackId = "";
+		public string trackName = "";
+		public bool dirOut = true;
+		public string type = "Mainline";
+		public bool old;
+		public bool opposite;
+		public string name = "";
+		/// <summary>add: ID der „remove“-Änderung des ersetzten automatischen Signals – es übernimmt dessen Nummer und Namen.</summary>
+		public string replaces = "";
+		/// <summary>Seitlicher Versatz des Modells in m (+ = weiter weg vom Gleis) und Höhenversatz in m.</summary>
+		public float offset;
+		public float height;
+		/// <summary>Auf einer Drehscheibe eingerastet (trackName = uniqueID der Drehscheibe, ttStart = welches Bühnenende).</summary>
+		public bool turntable;
+		public bool ttStart = true;
+		/// <summary>Lage auf der Bühne 0 … 1 (Anfang → Ende); &lt; 0 = genau am Ende (ttStart).</summary>
+		public float ttPos = -1f;
+		/// <summary>Sockel/Fundament des Signalmodells ausblenden (z. B. auf der Drehscheibe).</summary>
+		public bool hideBase;
+
+		[JsonIgnore] public Vector3 Position => PlacedTrack.ToVec(position);
 	}
 
 	/// <summary>Brücke (Viadukt aus Bogenfeldern) entlang einer eigenen Spline – Fahrbahnoberkante = Spline − 0,75 m.</summary>
@@ -143,6 +193,9 @@ namespace TrackPlacer.Data
 		public string origBase = "";
 		public float origAge;
 		public bool terrain;
+		public float terrainWidth = 3.5f;
+		public float terrainSlope = 10f;
+		public float terrainMaxHeight = 8f;
 		public int leverSkin;
 		[JsonIgnore] public bool ageApplied;
 		[JsonIgnore] public bool leverApplied;
@@ -275,6 +328,9 @@ namespace TrackPlacer.Data
 		public string prefab = "";
 		public float[] position = new float[3];
 		public float yaw;
+		/// <summary>Längsneigung der Weiche (Anstieg je Meter in Fahrtrichtung, z. B. −0,03 = 3 % Gefälle).
+		/// Wird beim Einrasten vom angeschlossenen Gleis übernommen.</summary>
+		public float grade;
 		public int selectedBranch;
 		/// <summary>Alter des Material-Satzes für Schienen/Schotter der Weiche (−1 = wie die Vorlage).</summary>
 		public float age = -1f;
@@ -285,6 +341,9 @@ namespace TrackPlacer.Data
 		public string switchId = "";
 		/// <summary>Gelände unter der Weiche anpassen (wie bei Gleisen).</summary>
 		public bool terrain;
+		public float terrainWidth = 3.5f;
+		public float terrainSlope = 10f;
+		public float terrainMaxHeight = 8f;
 		/// <summary>Hebel-Skin: 0 = Original, 1–3 = Textur lever_skinN.png.</summary>
 		public int leverSkin;
 
@@ -366,6 +425,8 @@ namespace TrackPlacer.Data
 			layout.pitstopModules ??= new List<PitstopModuleEdit>();
 			layout.vegetationMasks ??= new List<PlacedVegetationMask>();
 			layout.bridges ??= new List<PlacedBridge>();
+			layout.signalEdits ??= new List<PlacedSignalEdit>();
+			layout.speedSigns ??= new List<PlacedSpeedSign>();
 		}
 
 		/// <summary>Weitere installierte Kartenexporte in denselben Runtime-Aufbau aufnehmen.</summary>
@@ -390,6 +451,8 @@ namespace TrackPlacer.Data
 			Layout.pitstopModules.AddRange(other.pitstopModules);
 			Layout.vegetationMasks.AddRange(other.vegetationMasks);
 			if (other.bridges != null) Layout.bridges.AddRange(other.bridges);
+			if (other.signalEdits != null) Layout.signalEdits.AddRange(other.signalEdits);
+			if (other.speedSigns != null) Layout.speedSigns.AddRange(other.speedSigns);
 			Changed?.Invoke();
 		}
 
@@ -432,6 +495,7 @@ namespace TrackPlacer.Data
 			      + Layout.buffers.RemoveAll(b => b.id == id)
 			      + Layout.caps.RemoveAll(c => c.id == id)
 			      + Layout.signs.RemoveAll(x => x.id == id)
+			      + Layout.speedSigns.RemoveAll(x => x.id == id)
 			      + Layout.clones.RemoveAll(x => x.id == id)
 			      + Layout.vegetationMasks.RemoveAll(x => x.id == id);
 			if (n > 0) Save();
@@ -440,9 +504,9 @@ namespace TrackPlacer.Data
 
 		// ---------- Weichen / Prellböcke ----------
 
-		public static PlacedSwitch AddSwitch(string prefab, Vector3 pos, float yaw, bool covered = false)
+		public static PlacedSwitch AddSwitch(string prefab, Vector3 pos, float yaw, bool covered = false, float grade = 0f)
 		{
-			var s = new PlacedSwitch { prefab = prefab, position = PlacedTrack.FromVec(pos), yaw = (float)Math.Round(yaw, 3), covered = covered };
+			var s = new PlacedSwitch { prefab = prefab, position = PlacedTrack.FromVec(pos), yaw = (float)Math.Round(yaw, 3), grade = (float)Math.Round(grade, 5), covered = covered };
 			Layout.switches.Add(s);
 			Save();
 			return s;
@@ -470,6 +534,37 @@ namespace TrackPlacer.Data
 			Layout.removedVanilla.Add(r);
 			Save();
 			return r;
+		}
+
+		/// <summary>Ein entferntes Spielgleis (bzw. die ganze Spielweiche) wieder zulassen – sichtbar nach dem Neuladen.</summary>
+		public static bool RestoreRemovedVanilla(string id)
+		{
+			int n = Layout.removedVanilla.RemoveAll(r => r.id == id);
+			if (n > 0) Save(notify: false);
+			return n > 0;
+		}
+
+		/// <summary>
+		/// Alles zurücksetzen: Sicherung der Datei anlegen (placed_tracks_backup_JJJJMMTT_HHMMSS.json), dann leere Datei
+		/// speichern. Eigene Bauten verschwinden aus der Welt erst nach dem Neuladen des Spielstands vollständig.
+		/// </summary>
+		public static bool ResetAll(out string backupPath, out string error)
+		{
+			backupPath = ""; error = "";
+			if (s_readOnly) { error = "read-only"; return false; }
+			try
+			{
+				if (File.Exists(FilePath))
+				{
+					string dir = Path.GetDirectoryName(FilePath) ?? "";
+					backupPath = Path.Combine(dir, Path.GetFileNameWithoutExtension(FilePath) + "_backup_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".json");
+					File.Copy(FilePath, backupPath, true);
+				}
+				Layout = new LayoutFile();
+				Save();
+				return true;
+			}
+			catch (Exception e) { error = e.Message; return false; }
 		}
 
 		public static void ClearRemovedVanilla()
