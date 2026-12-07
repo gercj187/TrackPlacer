@@ -1,0 +1,9 @@
+{
+  "format": "TrackPlacerMap",
+  "version": 2,
+  "name": "FixedValley",
+  "author": "CJ187",
+  "exportedUtc": "2026-12-07T14:07:25.7842488Z",
+  "sourceLayoutVersion": 3,
+  "requires": "TrackPlacerPlay"
+}

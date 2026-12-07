@@ -1,0 +1,12 @@
+{
+  "Id": "TrackPlacerScene_FixedValley",
+  "DisplayName": "FixedValley",
+  "Author": "CJ187",
+  "Version": "1.00.00",
+  "ManagerVersion": "0.27.3",
+  "HomePage": "https://www.nexusmods.com/derailvalley/mods/1905",
+  "Repository":  "https://raw.githubusercontent.com/gercj187/TrackPlacer/refs/heads/main/TrackPlacerScene_FixedValley/repository.json",
+  "Requirements": [
+    "TrackPlacerPlay"
+  ]
+}
