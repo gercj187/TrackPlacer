@@ -2,8 +2,13 @@
     "Id":  "TrackPlacerPlay",
     "DisplayName":  "TrackPlacerPlay",
     "Author":  "CJ187",
-    "Version":  "0.00.70",
+    "Version":  "0.01.00",
     "ManagerVersion":  "0.27.3",
     "AssemblyName":  "TrackPlacerPlay.dll",
-    "EntryMethod":  "TrackPlacer.Main.Load"
+    "EntryMethod":  "TrackPlacer.Main.Load",
+    "HomePage":  "https://www.nexusmods.com/derailvalley/mods/1811",
+    "Repository":  "https://raw.githubusercontent.com/gercj187/TrackPlacer/refs/heads/main/TrackPlacerPlay/repository.json",
+    "LoadAfter":  [
+                      "Multiplayer"
+                  ]
 }
