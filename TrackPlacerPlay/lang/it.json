@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor è attivo – le scene non vengono caricate (l’editor ha la precedenza). Disattiva l’editor per giocare.",
+  "status.none": "Nessuna scena installata.",
+  "status.loaded": "{0} scena/e caricata/e: {1} binari, {2} scambi, {3} cloni, {4} binari originali rimossi.",
+  "gui.scenes": "Scene installate",
+  "tip.scenes": "Le scene sono impianti di binari esportati dall’editor Track Placer (solo dati). Ogni scena è una mod separata.\n• Le scene vengono caricate una volta all’avvio del gioco\n• Le scene appena installate solo dopo un riavvio\n• Le scene di autori diversi vengono unite",
+  "scene.line": "• {0} – {1} binari, {2} cloni",
+  "scene.lineby": "• {0} di {1} – {2} binari, {3} cloni",
+  "gui.camera": "Inclinazione della telecamera in sopraelevazione",
+  "tip.camera": "Facoltativo. Il gioco inclina la telecamera con la locomotiva solo da un certo angolo e a volte la lascia inclinata.\n• In un veicolo: la telecamera si inclina esattamente con il veicolo – ogni grado di sopraelevazione subito\n• Fuori da un veicolo: la telecamera resta dritta\n• Le inclinazioni maggiori (ribaltamento, deragliamento) sono lasciate al gioco\n• In VR non viene modificato nulla",
+  "gui.cameramax": "Regola fino a",
+  "tip.cameramax": "Fino a questa inclinazione laterale la telecamera viene regolata.\n• Attuale: {0}°\n• La sopraelevazione di Track Placer raggiunge al massimo circa 8°",
+  "gui.debug": "Debug",
+  "tip.debug": "Mostra strumenti di diagnostica che scrivono dettagli nel log di UMM.\n• Serve solo per la ricerca di errori",
+  "gui.diag": "Diagnostica",
+  "gui.diagcars": "Vagoni e i loro binari nel log (raggio 300 m)",
+  "gui.diagcolliders": "Collider solidi intorno a me nel log (12 m)",
+  "mp.mismatch": "TrackPlacer: le tue scene non corrispondono a quelle dell'host – i binari possono differire e i treni deragliare.\nHost: {0}\nTu: {1}",
+  "mp.mismatch.host": "TrackPlacer: il giocatore {0} ha scene diverse: {1}"
+}

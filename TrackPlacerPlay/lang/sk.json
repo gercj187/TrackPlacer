@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor je aktívny – scény sa nenačítavajú (editor má prednosť). Na hranie editor vypnite.",
+  "status.none": "Nie sú nainštalované žiadne scény.",
+  "status.loaded": "Načítané scény: {0} – {1} koľají, {2} výhybiek, {3} klonov, {4} odstránených pôvodných koľají.",
+  "gui.scenes": "Nainštalované scény",
+  "tip.scenes": "Scény sú koľajiská exportované z editora Track Placer (len údaje). Každá scéna je samostatný mod.\n• Scény sa načítajú raz pri spustení hry\n• Novo nainštalované scény až po reštarte\n• Scény rôznych autorov sa zlúčia",
+  "scene.line": "• {0} – {1} koľají, {2} klonov",
+  "scene.lineby": "• {0} od {1} – {2} koľají, {3} klonov",
+  "gui.camera": "Náklon kamery v prevýšení",
+  "tip.camera": "Voliteľné. Hra nakláňa kameru s lokomotívou až od určitého uhla a niekedy ju nechá naklonenú.\n• Vo vozidle: kamera sa nakláňa presne s vozidlom – každý stupeň prevýšenia okamžite\n• Mimo vozidla: kamera zostáva rovno\n• Väčšie náklony (prevrátenie, vykoľajenie) zostávajú na hre\n• Vo VR sa nič nemení",
+  "gui.cameramax": "Vyrovnať do",
+  "tip.cameramax": "Do tohto bočného náklonu sa kamera upravuje.\n• Aktuálne: {0}°\n• Prevýšenie v Track Placer dosahuje najviac asi 8°",
+  "gui.debug": "Ladenie",
+  "tip.debug": "Zobrazí diagnostické nástroje, ktoré zapisujú podrobnosti do logu UMM.\n• Potrebné len pri hľadaní chýb",
+  "gui.diag": "Diagnostika",
+  "gui.diagcars": "Vozne a ich koľaje do logu (okruh 300 m)",
+  "gui.diagcolliders": "Pevné kolidery okolo mňa do logu (12 m)",
+  "mp.mismatch": "TrackPlacer: tvoje scény nezodpovedajú scénam hostiteľa – koľaje sa môžu líšiť a vlaky môžu vykoľajiť.\nHostiteľ: {0}\nTy: {1}",
+  "mp.mismatch.host": "TrackPlacer: hráč {0} má iné scény: {1}"
+}

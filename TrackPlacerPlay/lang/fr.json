@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor est actif – les scènes ne sont pas chargées (l’éditeur est prioritaire). Désactivez l’éditeur pour jouer.",
+  "status.none": "Aucune scène installée.",
+  "status.loaded": "{0} scène(s) chargée(s) : {1} voies, {2} aiguillages, {3} clones, {4} voies d’origine supprimées.",
+  "gui.scenes": "Scènes installées",
+  "tip.scenes": "Les scènes sont des plans de voies exportés depuis l’éditeur Track Placer (données uniquement). Chaque scène est un mod distinct.\n• Les scènes sont chargées une fois au démarrage du jeu\n• Les scènes nouvellement installées seulement après un redémarrage\n• Les scènes de différents auteurs sont fusionnées",
+  "scene.line": "• {0} – {1} voies, {2} clones",
+  "scene.lineby": "• {0} par {1} – {2} voies, {3} clones",
+  "gui.camera": "Inclinaison de la caméra dans les dévers",
+  "tip.camera": "Facultatif. Le jeu n'incline la caméra avec la locomotive qu'à partir d'un certain angle et la laisse parfois penchée.\n• Dans un véhicule : la caméra s'incline exactement avec le véhicule – chaque degré de dévers immédiatement\n• Hors d'un véhicule : la caméra reste droite\n• Les inclinaisons plus fortes (renversement, déraillement) sont laissées au jeu\n• Rien n'est modifié en VR",
+  "gui.cameramax": "Ajuster jusqu'à",
+  "tip.cameramax": "Jusqu'à cette inclinaison latérale, la caméra est ajustée.\n• Actuel : {0}°\n• Les dévers de Track Placer atteignent au plus environ 8°",
+  "gui.debug": "Débogage",
+  "tip.debug": "Affiche des outils de diagnostic qui écrivent des détails dans le journal UMM.\n• Utile seulement pour le dépannage",
+  "gui.diag": "Diagnostic",
+  "gui.diagcars": "Wagons et leurs voies dans le journal (rayon 300 m)",
+  "gui.diagcolliders": "Colliders solides autour de moi dans le journal (12 m)",
+  "mp.mismatch": "TrackPlacer : tes scènes ne correspondent pas à celles de l'hôte – les voies peuvent différer et les trains dérailler.\nHôte : {0}\nToi : {1}",
+  "mp.mismatch.host": "TrackPlacer : le joueur {0} a d'autres scènes : {1}"
+}

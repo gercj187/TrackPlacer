@@ -1,0 +1,20 @@
+{
+  "status.editor": "O Track Placer Editor está ativo – as cenas não são carregadas (o editor tem prioridade). Desative o editor para jogar.",
+  "status.none": "Nenhuma cena instalada.",
+  "status.loaded": "{0} cena(s) carregada(s): {1} linhas, {2} agulhas, {3} clones, {4} linhas originais removidas.",
+  "gui.scenes": "Cenas instaladas",
+  "tip.scenes": "As cenas são traçados de via exportados do editor Track Placer (apenas dados). Cada cena é um mod separado.\n• As cenas são carregadas uma vez ao iniciar o jogo\n• Cenas recém-instaladas só após reiniciar\n• Cenas de autores diferentes são combinadas",
+  "scene.line": "• {0} – {1} linhas, {2} clones",
+  "scene.lineby": "• {0} de {1} – {2} linhas, {3} clones",
+  "gui.camera": "Inclinação da câmara na sobrelevação",
+  "tip.camera": "Opcional. O jogo só inclina a câmara com a locomotiva a partir de um certo ângulo e às vezes deixa-a inclinada.\n• Num veículo: a câmara inclina-se exatamente com o veículo – cada grau de sobrelevação de imediato\n• Fora de um veículo: a câmara mantém-se direita\n• Inclinações maiores (capotamento, descarrilamento) ficam a cargo do jogo\n• Em VR nada é alterado",
+  "gui.cameramax": "Ajustar até",
+  "tip.cameramax": "Até esta inclinação lateral a câmara é ajustada.\n• Atual: {0}°\n• A sobrelevação do Track Placer chega no máximo a cerca de 8°",
+  "gui.debug": "Depuração",
+  "tip.debug": "Mostra ferramentas de diagnóstico que escrevem detalhes no registo do UMM.\n• Só é necessário para resolver problemas",
+  "gui.diag": "Diagnóstico",
+  "gui.diagcars": "Vagões e as suas linhas no registo (raio 300 m)",
+  "gui.diagcolliders": "Colisores sólidos à minha volta no registo (12 m)",
+  "mp.mismatch": "TrackPlacer: as tuas cenas não coincidem com as do anfitrião – as linhas podem diferir e os comboios descarrilar.\nAnfitrião: {0}\nTu: {1}",
+  "mp.mismatch.host": "TrackPlacer: o jogador {0} tem cenas diferentes: {1}"
+}

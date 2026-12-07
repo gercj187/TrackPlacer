@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor jest aktywny – sceny nie są wczytywane (edytor ma pierwszeństwo). Aby grać, wyłącz edytor.",
+  "status.none": "Brak zainstalowanych scen.",
+  "status.loaded": "Wczytano scen: {0} – {1} torów, {2} rozjazdów, {3} klonów, {4} usuniętych oryginalnych torów.",
+  "gui.scenes": "Zainstalowane sceny",
+  "tip.scenes": "Sceny to układy torów wyeksportowane z edytora Track Placer (tylko dane). Każda scena jest osobnym modem.\n• Sceny są wczytywane raz przy starcie gry\n• Nowo zainstalowane sceny dopiero po ponownym uruchomieniu\n• Sceny różnych autorów są łączone",
+  "scene.line": "• {0} – {1} torów, {2} klonów",
+  "scene.lineby": "• {0} autorstwa {1} – {2} torów, {3} klonów",
+  "gui.camera": "Pochylenie kamery na przechyłce",
+  "tip.camera": "Opcjonalnie. Gra przechyla kamerę razem z lokomotywą dopiero od pewnego kąta i czasem zostawia ją przechyloną.\n• W pojeździe: kamera przechyla się dokładnie z pojazdem – każdy stopień przechyłki od razu\n• Poza pojazdem: kamera pozostaje prosto\n• Większe przechyły (wywrócenie, wykolejenie) pozostają grze\n• W VR nic nie jest zmieniane",
+  "gui.cameramax": "Korekta do",
+  "tip.cameramax": "Do tego przechyłu bocznego kamera jest korygowana.\n• Obecnie: {0}°\n• Przechyłka w Track Placer sięga najwyżej ok. 8°",
+  "gui.debug": "Debug",
+  "tip.debug": "Pokazuje narzędzia diagnostyczne, które zapisują szczegóły w logu UMM.\n• Potrzebne tylko przy szukaniu błędów",
+  "gui.diag": "Diagnostyka",
+  "gui.diagcars": "Wagony i ich tory do logu (promień 300 m)",
+  "gui.diagcolliders": "Stałe kolidery wokół mnie do logu (12 m)",
+  "mp.mismatch": "TrackPlacer: twoje sceny nie zgadzają się ze scenami hosta – tory mogą się różnić, a pociągi mogą się wykoleić.\nHost: {0}\nTy: {1}",
+  "mp.mismatch.host": "TrackPlacer: gracz {0} ma inne sceny: {1}"
+}

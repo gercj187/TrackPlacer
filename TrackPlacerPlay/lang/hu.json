@@ -1,0 +1,20 @@
+{
+  "status.editor": "A Track Placer Editor aktív – a jelenetek nem töltődnek be (a szerkesztő elsőbbséget élvez). Játékhoz kapcsold ki a szerkesztőt.",
+  "status.none": "Nincs telepített jelenet.",
+  "status.loaded": "{0} jelenet betöltve: {1} vágány, {2} váltó, {3} klón, {4} eltávolított eredeti vágány.",
+  "gui.scenes": "Telepített jelenetek",
+  "tip.scenes": "A jelenetek a Track Placer szerkesztővel exportált vágányhálózatok (csak adatok). Minden jelenet külön mod.\n• A jelenetek egyszer töltődnek be a játék indításakor\n• Az újonnan telepített jelenetek csak újraindítás után\n• A különböző szerzők jelenetei egyesülnek",
+  "scene.line": "• {0} – {1} vágány, {2} klón",
+  "scene.lineby": "• {0}, szerző: {1} – {2} vágány, {3} klón",
+  "gui.camera": "Kameradőlés túlemelésben",
+  "tip.camera": "Opcionális. A játék csak egy bizonyos szögtől dönti a kamerát a mozdonnyal, és néha ferdén hagyja.\n• Járműben: a kamera pontosan a járművel dől – a túlemelés minden foka azonnal\n• Járművön kívül: a kamera vízszintes marad\n• A nagyobb dőlések (felborulás, kisiklás) a játékra maradnak\n• VR-ben semmi sem változik",
+  "gui.cameramax": "Igazítás eddig",
+  "tip.cameramax": "Eddig az oldalirányú dőlésig igazodik a kamera.\n• Jelenleg: {0}°\n• A Track Placer túlemelése legfeljebb kb. 8°",
+  "gui.debug": "Hibakeresés",
+  "tip.debug": "Diagnosztikai eszközöket jelenít meg, amelyek részleteket írnak az UMM naplóba.\n• Csak hibakereséshez kell",
+  "gui.diag": "Diagnosztika",
+  "gui.diagcars": "Kocsik és vágányaik a naplóba (300 m sugár)",
+  "gui.diagcolliders": "Szilárd ütközők körülöttem a naplóba (12 m)",
+  "mp.mismatch": "TrackPlacer: a jeleneteid nem egyeznek a hosztéval – a vágányok eltérhetnek, a vonatok kisiklhatnak.\nHoszt: {0}\nTe: {1}",
+  "mp.mismatch.host": "TrackPlacer: {0} játékosnak más jelenetei vannak: {1}"
+}

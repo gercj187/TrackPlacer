@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor etkin – sahneler yüklenmez (editör önceliklidir). Oynamak için editörü devre dışı bırakın.",
+  "status.none": "Yüklü sahne yok.",
+  "status.loaded": "{0} sahne yüklendi: {1} hat, {2} makas, {3} klon, {4} kaldırılmış orijinal hat.",
+  "gui.scenes": "Yüklü sahneler",
+  "tip.scenes": "Sahneler, Track Placer editöründen dışa aktarılmış hat düzenleridir (yalnızca veri). Her sahne ayrı bir moddur.\n• Sahneler oyun başlarken bir kez yüklenir\n• Yeni yüklenen sahneler ancak yeniden başlatmadan sonra\n• Farklı yazarların sahneleri birleştirilir",
+  "scene.line": "• {0} – {1} hat, {2} klon",
+  "scene.lineby": "• {0} ({1}) – {2} hat, {3} klon",
+  "gui.camera": "Dever bölgesinde kamera eğimi",
+  "tip.camera": "İsteğe bağlı. Oyun kamerayı lokomotifle birlikte ancak belirli bir açıdan itibaren eğer ve bazen eğik bırakır.\n• Araçta: kamera araçla tam olarak birlikte eğilir – deverin her derecesi anında\n• Araç dışında: kamera düz tutulur\n• Daha büyük eğimler (devrilme, raydan çıkma) oyuna bırakılır\n• VR'de hiçbir şey değiştirilmez",
+  "gui.cameramax": "Şu değere kadar ayarla",
+  "tip.cameramax": "Bu yan eğime kadar kamera ayarlanır.\n• Şu an: {0}°\n• Track Placer deveri en fazla yaklaşık 8°'ye ulaşır",
+  "gui.debug": "Hata ayıklama",
+  "tip.debug": "Ayrıntıları UMM günlüğüne yazan tanılama araçlarını gösterir.\n• Yalnızca sorun giderme için gerekir",
+  "gui.diag": "Tanılama",
+  "gui.diagcars": "Vagonlar ve hatları günlüğe (yarıçap 300 m)",
+  "gui.diagcolliders": "Çevremdeki katı çarpıştırıcılar günlüğe (12 m)",
+  "mp.mismatch": "TrackPlacer: sahnelerin sunucununkilerle eşleşmiyor – raylar farklı olabilir ve trenler raydan çıkabilir.\nSunucu: {0}\nSen: {1}",
+  "mp.mismatch.host": "TrackPlacer: {0} oyuncusunun sahneleri farklı: {1}"
+}

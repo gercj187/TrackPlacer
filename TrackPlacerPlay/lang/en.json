@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor is active – scenes are not loaded (the editor takes precedence). Disable the editor to play.",
+  "status.none": "No scenes installed.",
+  "status.loaded": "{0} scene(s) loaded: {1} tracks, {2} switches, {3} clones, {4} removed original tracks.",
+  "gui.scenes": "Installed scenes",
+  "tip.scenes": "Scenes are track layouts exported from the Track Placer editor (data only). Each scene is a separate mod.\n• Scenes are loaded once when the game starts\n• Newly installed scenes only after a restart\n• Scenes from different authors are merged",
+  "scene.line": "• {0} – {1} tracks, {2} clones",
+  "scene.lineby": "• {0} by {1} – {2} tracks, {3} clones",
+  "gui.camera": "Camera tilt on superelevation",
+  "tip.camera": "Optional. The game only tilts the camera with the locomotive from a certain angle and sometimes leaves it tilted.\n• In a vehicle: the camera tilts exactly with the vehicle – every degree of superelevation at once\n• Outside a vehicle: the camera is kept level\n• Larger tilts (tipping over, derailing) are left to the game\n• Nothing is changed in VR",
+  "gui.cameramax": "Adjust up to",
+  "tip.cameramax": "Up to this sideways tilt the camera is adjusted.\n• Currently: {0}°\n• Track Placer superelevation reaches about 8° at most",
+  "gui.debug": "Debug",
+  "tip.debug": "Shows diagnostic tools that write details to the UMM log.\n• Only needed for troubleshooting",
+  "gui.diag": "Diagnostics",
+  "gui.diagcars": "Cars and their tracks to log (300 m radius)",
+  "gui.diagcolliders": "Solid colliders around me to log (12 m)",
+  "mp.mismatch": "TrackPlacer: your scenes do not match the host's – tracks can differ and trains may derail.\nHost: {0}\nYou: {1}",
+  "mp.mismatch.host": "TrackPlacer: player {0} has different scenes: {1}"
+}

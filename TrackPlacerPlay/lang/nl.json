@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor is actief – scènes worden niet geladen (de editor heeft voorrang). Schakel de editor uit om te spelen.",
+  "status.none": "Geen scènes geïnstalleerd.",
+  "status.loaded": "{0} scène(s) geladen: {1} sporen, {2} wissels, {3} klonen, {4} verwijderde originele sporen.",
+  "gui.scenes": "Geïnstalleerde scènes",
+  "tip.scenes": "Scènes zijn sporenplannen die met de Track Placer-editor zijn geëxporteerd (alleen data). Elke scène is een aparte mod.\n• Scènes worden één keer bij het starten van het spel geladen\n• Nieuw geïnstalleerde scènes pas na een herstart\n• Scènes van verschillende auteurs worden samengevoegd",
+  "scene.line": "• {0} – {1} sporen, {2} klonen",
+  "scene.lineby": "• {0} door {1} – {2} sporen, {3} klonen",
+  "gui.camera": "Camerakanteling bij verkanting",
+  "tip.camera": "Optioneel. Het spel kantelt de camera pas vanaf een bepaalde hoek mee met de locomotief en laat hem soms scheef staan.\n• In een voertuig: de camera kantelt precies mee met het voertuig – elke graad verkanting direct\n• Buiten een voertuig: de camera blijft recht\n• Grotere hellingen (kantelen, ontsporen) worden aan het spel overgelaten\n• In VR wordt niets veranderd",
+  "gui.cameramax": "Aanpassen tot",
+  "tip.cameramax": "Tot deze zijwaartse kanteling wordt de camera aangepast.\n• Huidig: {0}°\n• Verkanting van Track Placer bereikt hooguit ongeveer 8°",
+  "gui.debug": "Debug",
+  "tip.debug": "Toont diagnosehulpmiddelen die details naar het UMM-logboek schrijven.\n• Alleen nodig bij het zoeken naar fouten",
+  "gui.diag": "Diagnose",
+  "gui.diagcars": "Wagons en hun sporen naar het logboek (straal 300 m)",
+  "gui.diagcolliders": "Vaste colliders om mij heen naar het logboek (12 m)",
+  "mp.mismatch": "TrackPlacer: je scènes komen niet overeen met die van de host – sporen kunnen afwijken en treinen kunnen ontsporen.\nHost: {0}\nJij: {1}",
+  "mp.mismatch.host": "TrackPlacer: speler {0} heeft andere scènes: {1}"
+}

@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor är aktiv – scener laddas inte (editorn har företräde). Inaktivera editorn för att spela.",
+  "status.none": "Inga scener installerade.",
+  "status.loaded": "{0} scen(er) laddade: {1} spår, {2} växlar, {3} kloner, {4} borttagna originalspår.",
+  "gui.scenes": "Installerade scener",
+  "tip.scenes": "Scener är spåranläggningar exporterade från Track Placer-editorn (bara data). Varje scen är en egen mod.\n• Scener laddas en gång när spelet startar\n• Nyinstallerade scener först efter omstart\n• Scener från olika författare slås ihop",
+  "scene.line": "• {0} – {1} spår, {2} kloner",
+  "scene.lineby": "• {0} av {1} – {2} spår, {3} kloner",
+  "gui.camera": "Kameralutning i rälsförhöjning",
+  "tip.camera": "Valfritt. Spelet lutar kameran med loket först från en viss vinkel och låter den ibland stå snett.\n• I ett fordon: kameran lutar exakt med fordonet – varje grad rälsförhöjning direkt\n• Utanför ett fordon: kameran hålls vågrät\n• Större lutningar (vältning, urspårning) lämnas åt spelet\n• I VR ändras ingenting",
+  "gui.cameramax": "Justera upp till",
+  "tip.cameramax": "Upp till denna sidolutning justeras kameran.\n• Nu: {0}°\n• Track Placers rälsförhöjning når högst ca 8°",
+  "gui.debug": "Felsökning",
+  "tip.debug": "Visar diagnosverktyg som skriver detaljer till UMM-loggen.\n• Behövs bara vid felsökning",
+  "gui.diag": "Diagnos",
+  "gui.diagcars": "Vagnar och deras spår till loggen (radie 300 m)",
+  "gui.diagcolliders": "Fasta kolliderare runt mig till loggen (12 m)",
+  "mp.mismatch": "TrackPlacer: dina scener stämmer inte med värdens – spåren kan skilja sig och tåg kan spåra ur.\nVärd: {0}\nDu: {1}",
+  "mp.mismatch.host": "TrackPlacer: spelaren {0} har andra scener: {1}"
+}

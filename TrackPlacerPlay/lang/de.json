@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor ist aktiv – Szenen werden nicht geladen (der Editor hat Vorrang). Zum Spielen den Editor deaktivieren.",
+  "status.none": "Keine Szenen installiert.",
+  "status.loaded": "{0} Szene(n) geladen: {1} Gleise, {2} Weichen, {3} Klone, {4} entfernte Originalgleise.",
+  "gui.scenes": "Installierte Szenen",
+  "tip.scenes": "Szenen sind mit dem Track-Placer-Editor exportierte Gleisanlagen (nur Daten). Jede Szene ist eine eigene Mod.\n• Szenen werden einmal beim Spielstart geladen\n• Neu installierte Szenen erst nach einem Neustart\n• Szenen verschiedener Autoren werden zusammengeführt",
+  "scene.line": "• {0} – {1} Gleise, {2} Klone",
+  "scene.lineby": "• {0} von {1} – {2} Gleise, {3} Klone",
+  "gui.camera": "Kameraneigung in Überhöhungen",
+  "tip.camera": "Optional. Das Spiel neigt die Kamera erst ab einem bestimmten Winkel mit der Lok und lässt sie manchmal schräg stehen.\n• Im Fahrzeug: die Kamera neigt sich exakt mit dem Fahrzeug – jedes Grad Überhöhung sofort\n• Außerhalb eines Fahrzeugs: die Kamera bleibt gerade\n• Größere Neigungen (Umkippen, Entgleisen) bleiben dem Spiel überlassen\n• In VR wird nichts verändert",
+  "gui.cameramax": "Ausgleich bis",
+  "tip.cameramax": "Bis zu dieser seitlichen Neigung wird die Kamera angepasst.\n• Aktuell: {0}°\n• Überhöhungen von Track Placer erreichen höchstens etwa 8°",
+  "gui.debug": "Debug",
+  "tip.debug": "Zeigt Diagnose-Werkzeuge, die Details ins UMM-Log schreiben.\n• Nur zur Fehlersuche nötig",
+  "gui.diag": "Diagnose",
+  "gui.diagcars": "Wagen und ihre Gleise ins Log (Umkreis 300 m)",
+  "gui.diagcolliders": "Feste Collider um mich herum ins Log (12 m)",
+  "mp.mismatch": "TrackPlacer: Deine Szenen passen nicht zu denen des Hosts – Gleise können abweichen, Züge können entgleisen.\nHost: {0}\nDu: {1}",
+  "mp.mismatch.host": "TrackPlacer: Spieler {0} hat andere Szenen: {1}"
+}

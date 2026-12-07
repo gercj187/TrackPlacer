@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor este activ – scenele nu se încarcă (editorul are prioritate). Dezactivează editorul pentru a juca.",
+  "status.none": "Nicio scenă instalată.",
+  "status.loaded": "Scene încărcate: {0} – {1} linii, {2} macazuri, {3} clone, {4} linii originale eliminate.",
+  "gui.scenes": "Scene instalate",
+  "tip.scenes": "Scenele sunt planuri de linii exportate din editorul Track Placer (doar date). Fiecare scenă este un mod separat.\n• Scenele se încarcă o dată la pornirea jocului\n• Scenele nou instalate abia după repornire\n• Scenele de la autori diferiți sunt combinate",
+  "scene.line": "• {0} – {1} linii, {2} clone",
+  "scene.lineby": "• {0} de {1} – {2} linii, {3} clone",
+  "gui.camera": "Înclinarea camerei în supraînălțare",
+  "tip.camera": "Opțional. Jocul înclină camera cu locomotiva doar de la un anumit unghi și uneori o lasă înclinată.\n• Într-un vehicul: camera se înclină exact cu vehiculul – fiecare grad de supraînălțare imediat\n• În afara unui vehicul: camera rămâne dreaptă\n• Înclinările mai mari (răsturnare, deraiere) sunt lăsate jocului\n• În VR nu se schimbă nimic",
+  "gui.cameramax": "Ajustare până la",
+  "tip.cameramax": "Până la această înclinare laterală camera este ajustată.\n• Acum: {0}°\n• Supraînălțarea Track Placer ajunge cel mult la aproximativ 8°",
+  "gui.debug": "Depanare",
+  "tip.debug": "Afișează unelte de diagnostic care scriu detalii în jurnalul UMM.\n• Necesar doar pentru depanare",
+  "gui.diag": "Diagnostic",
+  "gui.diagcars": "Vagoanele și liniile lor în jurnal (rază 300 m)",
+  "gui.diagcolliders": "Coliderele solide din jurul meu în jurnal (12 m)",
+  "mp.mismatch": "TrackPlacer: scenele tale nu corespund cu cele ale gazdei – liniile pot diferi, iar trenurile pot deraia.\nGazdă: {0}\nTu: {1}",
+  "mp.mismatch.host": "TrackPlacer: jucătorul {0} are alte scene: {1}"
+}

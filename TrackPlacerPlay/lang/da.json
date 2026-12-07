@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor er aktiv – scener indlæses ikke (editoren har forrang). Deaktiver editoren for at spille.",
+  "status.none": "Ingen scener installeret.",
+  "status.loaded": "{0} scene(r) indlæst: {1} spor, {2} sporskifter, {3} kloner, {4} fjernede originale spor.",
+  "gui.scenes": "Installerede scener",
+  "tip.scenes": "Scener er sporanlæg eksporteret fra Track Placer-editoren (kun data). Hver scene er en separat mod.\n• Scener indlæses én gang ved spilstart\n• Nyinstallerede scener først efter genstart\n• Scener fra forskellige forfattere flettes",
+  "scene.line": "• {0} – {1} spor, {2} kloner",
+  "scene.lineby": "• {0} af {1} – {2} spor, {3} kloner",
+  "gui.camera": "Kamerahældning i overhøjde",
+  "tip.camera": "Valgfrit. Spillet hælder først kameraet med lokomotivet fra en bestemt vinkel og lader det nogle gange stå skævt.\n• I et køretøj: kameraet hælder præcis med køretøjet – hver grad overhøjde med det samme\n• Uden for et køretøj: kameraet holdes vandret\n• Større hældninger (væltning, afsporing) overlades til spillet\n• I VR ændres intet",
+  "gui.cameramax": "Juster op til",
+  "tip.cameramax": "Op til denne sidehældning justeres kameraet.\n• Aktuelt: {0}°\n• Track Placers overhøjde når højst ca. 8°",
+  "gui.debug": "Fejlsøgning",
+  "tip.debug": "Viser diagnoseværktøjer, der skriver detaljer i UMM-loggen.\n• Kun nødvendigt til fejlsøgning",
+  "gui.diag": "Diagnose",
+  "gui.diagcars": "Vogne og deres spor i loggen (radius 300 m)",
+  "gui.diagcolliders": "Faste kollidere omkring mig i loggen (12 m)",
+  "mp.mismatch": "TrackPlacer: dine scener passer ikke med værtens – sporene kan afvige, og tog kan afspore.\nVært: {0}\nDig: {1}",
+  "mp.mismatch.host": "TrackPlacer: spilleren {0} har andre scener: {1}"
+}

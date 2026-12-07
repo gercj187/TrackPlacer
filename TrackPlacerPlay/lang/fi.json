@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor on käytössä – kohtauksia ei ladata (editori on etusijalla). Poista editori käytöstä pelataksesi.",
+  "status.none": "Kohtauksia ei ole asennettu.",
+  "status.loaded": "Kohtauksia ladattu: {0} – {1} raidetta, {2} vaihdetta, {3} kloonia, {4} poistettua alkuperäistä raidetta.",
+  "gui.scenes": "Asennetut kohtaukset",
+  "tip.scenes": "Kohtaukset ovat Track Placer -editorilla vietyjä ratapihoja (vain dataa). Jokainen kohtaus on oma modinsa.\n• Kohtaukset ladataan kerran pelin käynnistyessä\n• Uudet kohtaukset vasta uudelleenkäynnistyksen jälkeen\n• Eri tekijöiden kohtaukset yhdistetään",
+  "scene.line": "• {0} – {1} raidetta, {2} kloonia",
+  "scene.lineby": "• {0}, tekijä {1} – {2} raidetta, {3} kloonia",
+  "gui.camera": "Kameran kallistus kallistetuissa kaarteissa",
+  "tip.camera": "Valinnainen. Peli kallistaa kameraa veturin mukana vasta tietystä kulmasta alkaen ja jättää sen joskus vinoon.\n• Ajoneuvossa: kamera kallistuu täsmälleen ajoneuvon mukana – jokainen kallistusaste heti\n• Ajoneuvon ulkopuolella: kamera pysyy suorassa\n• Suuremmat kallistukset (kaatuminen, suistuminen) jätetään pelille\n• VR:ssä ei muuteta mitään",
+  "gui.cameramax": "Säätö enintään",
+  "tip.cameramax": "Tähän sivukallistukseen asti kameraa säädetään.\n• Nyt: {0}°\n• Track Placerin kallistus on enintään noin 8°",
+  "gui.debug": "Vianetsintä",
+  "tip.debug": "Näyttää diagnostiikkatyökalut, jotka kirjoittavat tietoja UMM-lokiin.\n• Tarpeen vain vianetsinnässä",
+  "gui.diag": "Diagnostiikka",
+  "gui.diagcars": "Vaunut ja niiden raiteet lokiin (säde 300 m)",
+  "gui.diagcolliders": "Kiinteät törmäysalueet ympärilläni lokiin (12 m)",
+  "mp.mismatch": "TrackPlacer: kohtauksesi eivät vastaa isännän kohtauksia – raiteet voivat poiketa ja junat voivat suistua.\nIsäntä: {0}\nSinä: {1}",
+  "mp.mismatch.host": "TrackPlacer: pelaajalla {0} on eri kohtaukset: {1}"
+}

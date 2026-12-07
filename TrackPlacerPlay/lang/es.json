@@ -1,0 +1,20 @@
+{
+  "status.editor": "Track Placer Editor está activo – las escenas no se cargan (el editor tiene prioridad). Desactiva el editor para jugar.",
+  "status.none": "No hay escenas instaladas.",
+  "status.loaded": "{0} escena(s) cargada(s): {1} vías, {2} desvíos, {3} clones, {4} vías originales eliminadas.",
+  "gui.scenes": "Escenas instaladas",
+  "tip.scenes": "Las escenas son trazados de vías exportados desde el editor Track Placer (solo datos). Cada escena es un mod independiente.\n• Las escenas se cargan una vez al iniciar el juego\n• Las escenas recién instaladas solo tras reiniciar\n• Las escenas de distintos autores se combinan",
+  "scene.line": "• {0} – {1} vías, {2} clones",
+  "scene.lineby": "• {0} de {1} – {2} vías, {3} clones",
+  "gui.camera": "Inclinación de la cámara en peralte",
+  "tip.camera": "Opcional. El juego solo inclina la cámara con la locomotora a partir de cierto ángulo y a veces la deja inclinada.\n• En un vehículo: la cámara se inclina exactamente con el vehículo – cada grado de peralte al instante\n• Fuera de un vehículo: la cámara se mantiene recta\n• Las inclinaciones mayores (vuelco, descarrilamiento) quedan en manos del juego\n• En VR no se cambia nada",
+  "gui.cameramax": "Ajustar hasta",
+  "tip.cameramax": "Hasta esta inclinación lateral se ajusta la cámara.\n• Actual: {0}°\n• El peralte de Track Placer llega como máximo a unos 8°",
+  "gui.debug": "Depuración",
+  "tip.debug": "Muestra herramientas de diagnóstico que escriben detalles en el registro de UMM.\n• Solo es necesario para buscar errores",
+  "gui.diag": "Diagnóstico",
+  "gui.diagcars": "Vagones y sus vías al registro (radio 300 m)",
+  "gui.diagcolliders": "Colisionadores sólidos a mi alrededor al registro (12 m)",
+  "mp.mismatch": "TrackPlacer: tus escenas no coinciden con las del anfitrión – las vías pueden ser distintas y los trenes pueden descarrilar.\nAnfitrión: {0}\nTú: {1}",
+  "mp.mismatch.host": "TrackPlacer: el jugador {0} tiene otras escenas: {1}"
+}
