@@ -2,6 +2,12 @@
 	"Releases": [
 		{
 			"Id": "TrackPlacer",
+			"Version": "0.01.00",
+			"DownloadUrl": "https://github.com/gercj187/TrackPlacer/releases/download/TrackPlacerEditor/TrackPlacer_v0.01.00.zip",
+			"changelog": "fixed broken viaducts, added DV_Signals compatibility"
+		},
+		{
+			"Id": "TrackPlacer",
 			"Version": "0.00.70",
 			"DownloadUrl": "https://github.com/gercj187/TrackPlacer/releases/download/TrackPlacerEditor/TrackPlacer_v0.00.70.zip"
 		}

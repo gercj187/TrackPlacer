@@ -2,7 +2,7 @@
     "Id":  "TrackPlacer",
     "DisplayName":  "TrackPlacerEditor",
     "Author":  "CJ187",
-    "Version":  "0.00.72",
+    "Version":  "0.01.00",
     "ManagerVersion":  "0.27.3",
     "AssemblyName":  "TrackPlacer.dll",
     "EntryMethod":  "TrackPlacer.Main.Load",
@@ -12,6 +12,7 @@
                          "CommsRadioAPI"
                      ],
     "LoadAfter":  [
-                      "CommsRadioAPI"
+                      "CommsRadioAPI",
+                      "Multiplayer"
                   ]
 }
