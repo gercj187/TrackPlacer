@@ -4,7 +4,7 @@
 			"Id": "TrackPlacerPlay",
 			"Version": "0.01.00",
 			"DownloadUrl": "https://github.com/gercj187/TrackPlacer/releases/download/TrackPlacerPlay/TrackPlacerPlay_v0.01.00.zip",
-			"changelog": "fixed broken viaducts, added DV_Signals compatibility"
+			"changelog": "fixed broken viaducts, added DV_Signals compatibility, fixed camera tilt"
 		},
 		{
 			"Id": "TrackPlacerPlay",
