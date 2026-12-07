@@ -139,16 +139,16 @@ namespace TrackPlacer.World
 			foreach (var sw in LayoutStore.Layout.switches)
 			{
 				if (!sw.terrain || !JunctionBuilder.Built.TryGetValue(sw.id, out var bs) || bs == null) continue;
-				AddRail(lines, bs.through, 3.5f, 10f);
-				AddRail(lines, bs.diverge, 3.5f, 10f);
+				AddRail(lines, bs.through, sw.terrainWidth, sw.terrainSlope, sw.terrainMaxHeight);
+				AddRail(lines, bs.diverge, sw.terrainWidth, sw.terrainSlope, sw.terrainMaxHeight);
 			}
 			foreach (var e in LayoutStore.Layout.vanillaSwitchEdits)
 			{
 				if (!e.terrain) continue;
 				var w = VanillaSwitchEditor.Of(VanillaRemover.Find(e.throughName, e.Mid));
 				if (w == null) continue;
-				AddRail(lines, w.through, 3.5f, 10f);
-				AddRail(lines, w.diverge, 3.5f, 10f);
+				AddRail(lines, w.through, e.terrainWidth, e.terrainSlope, e.terrainMaxHeight);
+				AddRail(lines, w.diverge, e.terrainWidth, e.terrainSlope, e.terrainMaxHeight);
 			}
 			return lines;
 		}

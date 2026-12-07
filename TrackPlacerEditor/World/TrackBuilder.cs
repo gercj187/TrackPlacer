@@ -134,6 +134,7 @@ namespace TrackPlacer.World
 			FarTrackHider.OnWorldUnloaded();
 			CapBuilder.OnWorldUnloaded();
 			SignBuilder.OnWorldUnloaded();
+			SpeedSignBuilder.OnWorldUnloaded();
 			CloneBuilder.OnWorldUnloaded();
 			PitstopEditor.OnWorldUnloaded();
 			VegetationBuilder.OnWorldUnloaded();

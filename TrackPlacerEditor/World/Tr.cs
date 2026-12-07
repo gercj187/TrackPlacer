@@ -116,6 +116,7 @@ namespace TrackPlacer
 			{ "ABSTAND", "DISTANCE" },
 			{ "SEITE WECHSELN", "SWITCH SIDE" },
 			{ "ERDREICH", "GROUND" },
+			{ "NEIGUNG", "GRADE" },
 			{ "ANPASSEN", "ADAPT" },
 			{ "ORIGINAL", "ORIGINAL" },
 			{ "PLANUM", "FORMATION" },

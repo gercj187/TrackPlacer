@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using DV.CabControls;
 using TrackPlacer.Data;
 using TrackPlacer.Geometry;
+using TrackPlacer.Multiplayer;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -32,10 +33,19 @@ namespace TrackPlacer.World
 
 		public static Quaternion YawRotation(float yawDeg) => Quaternion.Euler(0f, yawDeg, 0f);
 
+		/// <summary>Größte Längsneigung einer Weiche (Anstieg pro Meter, 0,1 = 10 %).</summary>
+		public const float MaxGrade = 0.1f;
+
+		/// <summary>Drehung einer Weiche: Fahrtrichtung yaw, Längsneigung grade (Anstieg je Meter in Fahrtrichtung,
+		/// −0,03 = 3 % Gefälle). Die Weiche wird um ihre Querachse gekippt – Anfang, Gerade und Abzweig liegen dann in
+		/// derselben geneigten Ebene wie das angeschlossene Gleis.</summary>
+		public static Quaternion Pose(float yawDeg, float grade) =>
+			Quaternion.Euler(-Mathf.Atan(Mathf.Clamp(grade, -MaxGrade, MaxGrade)) * Mathf.Rad2Deg, yawDeg, 0f);
+
 		/// <summary>Geometrie in statischen Weltkoordinaten für eine Platzierung.</summary>
-		public List<Anchor> Transform(List<Anchor> local, Vector3 origin, float yawDeg)
+		public List<Anchor> Transform(List<Anchor> local, Vector3 origin, float yawDeg, float grade = 0f)
 		{
-			Quaternion r = YawRotation(yawDeg);
+			Quaternion r = Pose(yawDeg, grade);
 			return local.Select(a => new Anchor { position = origin + r * a.position, handle1 = r * a.handle1, handle2 = r * a.handle2 }).ToList();
 		}
 	}
@@ -353,7 +363,7 @@ namespace TrackPlacer.World
 				clone.name = NamePrefix + placed.id;
 
 				// Pose in absoluten Koordinaten: Weichenanfang auf placed.Position, Fahrtrichtung yaw
-				Quaternion r = SwitchVariant.YawRotation(placed.yaw);
+				Quaternion r = SwitchVariant.Pose(placed.yaw, placed.grade);
 				clone.transform.SetPositionAndRotation(placed.Position + r * v.rootPosLocal, r * v.rootRotLocal);
 
 				Junction junction = clone.GetComponentInChildren<Junction>(true);
@@ -399,10 +409,10 @@ namespace TrackPlacer.World
 				PrepareLever(clone, junction);
 
 				// Mit freien Gleisenden an Weichenanfang und den beiden Ausgängen verbinden
-				var throughEnd = v.Transform(v.through, placed.Position, placed.yaw);
-				var divergeEnd = v.Transform(v.diverge, placed.Position, placed.yaw);
+				var throughEnd = v.Transform(v.through, placed.Position, placed.yaw, placed.grade);
+				var divergeEnd = v.Transform(v.diverge, placed.Position, placed.yaw, placed.grade);
 				if (TrackEnds.FindFreeEndAt(placed.Position, TrackBuilder.ConnectTolerance, th, out TrackEnd inN) && inN.track != null && !inN.IsJunctionIn)
-					TrackBuilder.Connect(inN.track, inN.isStart, JunctionInEnd(junction, placed.Position, placed.yaw));
+					TrackBuilder.Connect(inN.track, inN.isStart, JunctionInEnd(junction, placed.Position, placed.yaw, placed.grade));
 				// Ausgänge: an Gleisende ODER an den Anfang einer anderen Weiche (Weichenstraße)
 				if (TrackEnds.FindFreeEndAt(throughEnd[throughEnd.Count - 1].position, TrackBuilder.ConnectTolerance, th, out TrackEnd tN) && tN.track != null)
 					TrackBuilder.Connect(th, !v.throughJunctionAtStart, tN);
@@ -426,7 +436,11 @@ namespace TrackPlacer.World
 				}
 
 				string id = placed.id;
-				junction.Switched += (mode, branch) => LayoutStore.SetSwitchState(id, branch);
+				junction.Switched += (mode, branch) =>
+				{
+					LayoutStore.SetSwitchState(id, branch);
+					MpCompat.OnLocalSwitch(id, branch); // Multiplayer: an Host/Mitspieler weitergeben
+				};
 
 				TurntableSupport.RefreshNear(tracks.ToArray());
 				s_built[placed.id] = new BuiltSwitch
@@ -477,11 +491,63 @@ namespace TrackPlacer.World
 			foreach (var b in lever.GetComponents<ButtonBase>()) Object.DestroyImmediate(b);
 		}
 
+		/// <summary>
+		/// Neigung einer gebauten Weiche an das angeschlossene Gleis anpassen und neu bauen. Vorrang hat das Gleis am
+		/// Weichenanfang, sonst das am geraden, dann am abzweigenden Ausgang. Der angeschlossene Punkt bleibt dabei
+		/// liegen (Weiche kippt um ihn), damit der Anschluss erhalten bleibt. Ohne Anschluss: waagerecht.
+		/// </summary>
+		public static bool Regrade(PlacedSwitch s, out string message)
+		{
+			message = "";
+			var v = Variants.FirstOrDefault(x => x.prefabName == s.prefab);
+			if (v == null || !s_built.TryGetValue(s.id, out var bs) || bs?.junction == null) { message = Tr.T("Weiche nicht gebaut", "Switch not built"); return false; }
+			Vector3 shift = GameAccess.OriginShift;
+
+			// Richtung am Gleisende, das an die Weiche stößt (zeigt vom Nachbargleis in die Weiche hinein)
+			static Vector3? IntoSwitch(Junction.Branch? b)
+			{
+				var t = b?.track;
+				if (t?.curve == null || t.curve.pointCount < 2) return null;
+				BezierPoint p = b!.first ? t.curve[0] : t.curve.Last();
+				return b.first ? p.position - p.globalHandle2 : p.position - p.globalHandle1;
+			}
+			Junction.Branch? FarNeighbor(RailTrack t) => bs.FarIsStart(t) ? t.inBranch : t.outBranch;
+
+			float grade; int anchor; // 0 = Anfang, 1 = Ende gerade, 2 = Ende Abzweig
+			var dIn = IntoSwitch(bs.junction.inBranch);
+			var dTh = IntoSwitch(FarNeighbor(bs.through));
+			var dDv = IntoSwitch(FarNeighbor(bs.diverge));
+			if (dIn.HasValue) { grade = TrackEnds.Grade(dIn.Value); anchor = 0; }
+			else if (dTh.HasValue) { grade = -TrackEnds.Grade(dTh.Value); anchor = 1; }
+			else if (dDv.HasValue) { grade = -TrackEnds.Grade(dDv.Value); anchor = 2; }
+			else { grade = 0f; anchor = 0; }
+			grade = Mathf.Clamp(grade, -SwitchVariant.MaxGrade, SwitchVariant.MaxGrade);
+			if (Mathf.Abs(grade - s.grade) < 1e-4f) { message = Tr.T($"Neigung passt schon ({grade * 100f:0.0} %)", $"Grade already fits ({grade * 100f:0.0} %)"); return true; }
+
+			// Angeschlossenen Punkt festhalten
+			float oldGrade = s.grade;
+			Vector3 oldPos = s.Position;
+			if (anchor != 0)
+			{
+				var list = anchor == 1 ? v.through : v.diverge;
+				Vector3 local = list[list.Count - 1].position;
+				Vector3 keep = oldPos + SwitchVariant.Pose(s.yaw, oldGrade) * local;
+				s.position = PlacedTrack.FromVec(keep - SwitchVariant.Pose(s.yaw, grade) * local);
+			}
+			s.grade = (float)System.Math.Round(grade, 5);
+
+			if (!Remove(s.id, out string err)) { s.grade = oldGrade; s.position = PlacedTrack.FromVec(oldPos); message = err; return false; }
+			bool ok = Build(s, out err);
+			message = ok ? Tr.T($"Neigung {s.grade * 100f:0.0} % übernommen", $"Grade {s.grade * 100f:0.0} % applied") : Tr.T("Fehler: ", "Error: ") + err;
+			return ok;
+		}
+
 		/// <summary>Freies Ende "Weichenanfang" für das Verbinden.</summary>
-		internal static TrackEnd JunctionInEnd(Junction j, Vector3 pos, float yaw)
+		internal static TrackEnd JunctionInEnd(Junction j, Vector3 pos, float yaw, float grade = 0f)
 		{
 			Vector3 fwd = SwitchVariant.YawRotation(yaw) * Vector3.forward;
-			return new TrackEnd { position = pos, outward = -new Vector2(fwd.x, fwd.z), junction = j, isStart = true };
+			// nach außen (vom Weichenanfang weg) geht es mit umgekehrtem Vorzeichen bergauf
+			return new TrackEnd { position = pos, outward = -new Vector2(fwd.x, fwd.z), junction = j, isStart = true, grade = -grade };
 		}
 
 		// ------------------------------------------------------------------

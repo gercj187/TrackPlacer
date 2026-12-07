@@ -24,6 +24,7 @@ namespace TrackPlacer.World
 		{
 			s_removed.Clear();
 			s_index = null;
+			s_restorePts.Clear();
 		}
 
 		/// <summary>Alle Einträge aus der JSON anwenden (beim Laden).</summary>
@@ -52,6 +53,37 @@ namespace TrackPlacer.World
 			return best;
 		}
 
+		private static readonly Dictionary<string, List<Vector3>> s_restorePts = new Dictionary<string, List<Vector3>>();
+
+		/// <summary>Mittellinie (statisch) eines entfernten Originals; bei Weichen alle Weichengleise. Zwischengespeichert.</summary>
+		public static List<Vector3> RemovedLine(RemovedVanilla r)
+		{
+			if (s_restorePts.TryGetValue(r.id, out var cached)) return cached;
+			var pts = new List<Vector3>();
+			try
+			{
+				RailTrack? t = GameAccess.Registry != null ? Find(r.name, r.Mid) : null;
+				if (t != null)
+				{
+					Junction? j = OwningJunction(t);
+					var tracks = j != null ? SwitchTracks(j) : new List<RailTrack> { t };
+					foreach (var tr in tracks)
+					{
+						var ps = tr.GetKinkedPointSet();
+						if (ps?.points == null) continue;
+						if (pts.Count > 0) pts.Add(pts[pts.Count - 1]); // Linie zusammenhängend lassen
+						for (int i = 0; i < ps.points.Length; i += Math.Max(1, ps.points.Length / 60))
+							pts.Add((Vector3)ps.points[i].position);
+						pts.Add((Vector3)ps.points[ps.points.Length - 1].position);
+					}
+				}
+			}
+			catch (Exception e) { Main.Log($"Linie von '{r.name}' nicht lesbar: {e.Message}"); }
+			if (pts.Count < 2) { pts.Clear(); pts.Add(r.Mid + Vector3.up * 3f); pts.Add(r.Mid); }
+			s_restorePts[r.id] = pts;
+			return pts;
+		}
+
 		public static Vector3 Mid(RailTrack t)
 		{
 			var ps = t.GetKinkedPointSet();
@@ -78,7 +110,7 @@ namespace TrackPlacer.World
 			if (TurntableSupport.IsBridge(t)) { reason = Tr.T("Drehscheibe", "turntable"); return false; }
 			var j = OwningJunction(t);
 			var tracks = j != null ? SwitchTracks(j) : new List<RailTrack> { t };
-			if (tracks.Any(TrackBuilder.HasVehicles)) { reason = Tr.T("Fahrzeug darauf", "vehicle on it"); return false; }
+			if (tracks.Any(TrackBuilder.HasVehicles)) { reason = Tr.T("Fahrzeug/Wagen steht darauf – erst wegfahren oder löschen", "vehicle on it – move or delete it first"); return false; }
 			return true;
 		}
 

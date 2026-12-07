@@ -103,13 +103,13 @@ namespace TrackPlacer.World
 
 		/// <summary>Abdeckung auf eine gebaute Weiche legen (placed.covered).</summary>
 		public static void Build(PlacedSwitch placed, SwitchVariant v, RailTrack through) =>
-			BuildCore(placed.id, placed.covered, placed.Position, placed.yaw, v.through[v.through.Count - 1].position, v.divergesLeft, through.railType);
+			BuildCore(placed.id, placed.covered, placed.Position, placed.yaw, v.through[v.through.Count - 1].position, v.divergesLeft, through.railType, placed.grade);
 
 		/// <summary>
 		/// Gemeinsamer Kern (eigene und Spielweichen): key = Name im Speicher, toeStatic = Weichenanfang (statisch),
 		/// yawDeg = Fahrtrichtung, throughEndLocal = Ende des geraden Gleises im Weichen-Rahmen (+Z vorwärts, +X rechts).
 		/// </summary>
-		public static void BuildCore(string key, bool covered, Vector3 toeStatic, float yawDeg, Vector3 throughEndLocal, bool divergesLeft, RailType railType)
+		public static void BuildCore(string key, bool covered, Vector3 toeStatic, float yawDeg, Vector3 throughEndLocal, bool divergesLeft, RailType railType, float grade = 0f)
 		{
 			Remove(key);
 			if (!covered) return;
@@ -190,6 +190,9 @@ namespace TrackPlacer.World
 
 				var go = new GameObject(NamePrefix + key);
 				go.transform.position = toeStatic; // statisch, MoveUnderRailwayRoot verschiebt in die Welt
+				// geneigte Weiche: Abdeckung um die Querachse am Weichenanfang mitkippen (wie SwitchVariant.Pose)
+				if (Mathf.Abs(grade) > 1e-5f)
+					go.transform.rotation = Quaternion.AngleAxis(-Mathf.Atan(Mathf.Clamp(grade, -SwitchVariant.MaxGrade, SwitchVariant.MaxGrade)) * Mathf.Rad2Deg, yaw * Vector3.right);
 				go.AddComponent<MeshFilter>().sharedMesh = mesh;
 				go.AddComponent<MeshRenderer>().sharedMaterial = mat;
 				go.AddComponent<MeshCollider>().sharedMesh = mesh;

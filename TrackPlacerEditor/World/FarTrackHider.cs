@@ -27,7 +27,7 @@ namespace TrackPlacer.World
 		private static readonly HashSet<int> s_done = new HashSet<int>();
 		private static readonly List<(Renderer r, bool enabled)> s_hidden = new List<(Renderer, bool)>();
 		private static readonly List<(MeshFilter mf, Mesh orig)> s_cut = new List<(MeshFilter, Mesh)>();
-		private static Dictionary<Vector2Int, List<(Vector2 a, Vector2 b)>>? s_removedGrid, s_keptGrid;
+		private static Dictionary<Vector2Int, List<Seg>>? s_removedGrid, s_keptGrid;
 		private static Rect s_removedRect;
 		private static bool s_dirty = true;
 		private static float s_firstTick = -1f;
@@ -79,8 +79,8 @@ namespace TrackPlacer.World
 
 		private static void BuildGrids()
 		{
-			s_removedGrid = new Dictionary<Vector2Int, List<(Vector2, Vector2)>>();
-			s_keptGrid = new Dictionary<Vector2Int, List<(Vector2, Vector2)>>();
+			s_removedGrid = new Dictionary<Vector2Int, List<Seg>>();
+			s_keptGrid = new Dictionary<Vector2Int, List<Seg>>();
 			bool any = false;
 			float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
 			foreach (var t in GameAccess.Registry!.OrderedRailtracks)
@@ -90,16 +90,16 @@ namespace TrackPlacer.World
 				var ps = t.GetKinkedPointSet();
 				if (ps?.points == null || ps.points.Length < 2) continue;
 				var grid = removed ? s_removedGrid : s_keptGrid;
-				Vector2 prev = Flat((Vector3)ps.points[0].position);
+				Vector3 prev = (Vector3)ps.points[0].position;
 				for (int i = 1; i < ps.points.Length; i++)
 				{
-					Vector2 cur = Flat((Vector3)ps.points[i].position);
+					Vector3 cur = (Vector3)ps.points[i].position;
 					Add(grid, prev, cur);
 					if (removed)
 					{
 						any = true;
 						minX = Mathf.Min(minX, cur.x, prev.x); maxX = Mathf.Max(maxX, cur.x, prev.x);
-						minY = Mathf.Min(minY, cur.y, prev.y); maxY = Mathf.Max(maxY, cur.y, prev.y);
+						minY = Mathf.Min(minY, cur.z, prev.z); maxY = Mathf.Max(maxY, cur.z, prev.z);
 					}
 					prev = cur;
 				}
@@ -110,20 +110,32 @@ namespace TrackPlacer.World
 
 		private static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
 
-		private static void Add(Dictionary<Vector2Int, List<(Vector2, Vector2)>> grid, Vector2 a, Vector2 b)
+		/// <summary>Gleisabschnitt: Draufsicht (a, b) plus Höhe an beiden Enden (statisch).</summary>
+		private struct Seg
 		{
+			public Vector2 a, b;
+			public float ya, yb;
+			public void Deconstruct(out Vector2 pa, out Vector2 pb) { pa = a; pb = b; }
+		}
+
+		/// <summary>Höhenspanne um die Gleismitte, in der Fern-Gleis-Dreiecke liegen (Schotter, Schienen).</summary>
+		private const float HeightTol = 2f;
+
+		private static void Add(Dictionary<Vector2Int, List<Seg>> grid, Vector3 a3, Vector3 b3)
+		{
+			Vector2 a = Flat(a3), b = Flat(b3);
 			int x0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - Near) / Cell), x1 = Mathf.FloorToInt((Mathf.Max(a.x, b.x) + Near) / Cell);
 			int y0 = Mathf.FloorToInt((Mathf.Min(a.y, b.y) - Near) / Cell), y1 = Mathf.FloorToInt((Mathf.Max(a.y, b.y) + Near) / Cell);
 			for (int x = x0; x <= x1; x++)
 				for (int y = y0; y <= y1; y++)
 				{
 					var k = new Vector2Int(x, y);
-					if (!grid.TryGetValue(k, out var list)) grid[k] = list = new List<(Vector2, Vector2)>();
-					list.Add((a, b));
+					if (!grid.TryGetValue(k, out var list)) grid[k] = list = new List<Seg>();
+					list.Add(new Seg { a = a, b = b, ya = a3.y, yb = b3.y });
 				}
 		}
 
-		private static float Dist(Dictionary<Vector2Int, List<(Vector2 a, Vector2 b)>> grid, Vector2 p)
+		private static float Dist(Dictionary<Vector2Int, List<Seg>> grid, Vector2 p)
 		{
 			if (!grid.TryGetValue(new Vector2Int(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell)), out var list)) return float.MaxValue;
 			float best = float.MaxValue;
@@ -133,6 +145,26 @@ namespace TrackPlacer.World
 				float l2 = ab.sqrMagnitude;
 				float t = l2 > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / l2) : 0f;
 				float d = (a + ab * t - p).sqrMagnitude;
+				if (d < best) best = d;
+			}
+			return Mathf.Sqrt(best);
+		}
+
+		/// <summary>
+		/// Waagerechter Abstand zum nächsten Gleisabschnitt, dessen Höhe an dieser Stelle zur Punkthöhe passt
+		/// (± HeightTol). Ohne Höhenprüfung wurden Brücken/Viadukte ÜBER einem entfernten Gleis angeschnitten.
+		/// </summary>
+		private static float DistAt(Dictionary<Vector2Int, List<Seg>> grid, Vector2 p, float y)
+		{
+			if (!grid.TryGetValue(new Vector2Int(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell)), out var list)) return float.MaxValue;
+			float best = float.MaxValue;
+			foreach (var s in list)
+			{
+				Vector2 ab = s.b - s.a;
+				float l2 = ab.sqrMagnitude;
+				float t = l2 > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - s.a, ab) / l2) : 0f;
+				if (Mathf.Abs(Mathf.Lerp(s.ya, s.yb, t) - y) > HeightTol) continue;
+				float d = (s.a + ab * t - p).sqrMagnitude;
 				if (d < best) best = d;
 			}
 			return Mathf.Sqrt(best);
@@ -232,7 +264,8 @@ namespace TrackPlacer.World
 					var rect = Rect.MinMaxRect(wb.min.x - offset.Value.x, wb.min.z - offset.Value.z, wb.max.x - offset.Value.x, wb.max.z - offset.Value.z);
 					float cover = Coverage(s_removedGrid!, rect);
 					bool kept = AnyInside(s_keptGrid!, rect, 2f);
-					if (hint && cover >= 0.8f && !kept && wb.size.magnitude < 600f)
+					// nur flache Modelle (Gleis-LOD); hohe Modelle wie Brücken/Viadukte nie als Ganzes ausblenden
+					if (hint && cover >= 0.8f && !kept && wb.size.magnitude < 600f && wb.size.y < 6f)
 					{
 						s_hidden.Add((r, r.enabled)); r.enabled = false; hidden++;
 					}
@@ -246,8 +279,9 @@ namespace TrackPlacer.World
 				int nNear = 0;
 				for (int i = 0; i < verts.Length; i++)
 				{
-					Vector2 p = Flat(m.MultiplyPoint3x4(verts[i]) - offset.Value);
-					if (Dist(s_removedGrid!, p) <= Near && Dist(s_keptGrid!, p) > KeepNear) { near[i] = true; nNear++; }
+					Vector3 w = m.MultiplyPoint3x4(verts[i]) - offset.Value;
+					Vector2 p = Flat(w);
+					if (DistAt(s_removedGrid!, p, w.y) <= Near && Dist(s_keptGrid!, p) > KeepNear) { near[i] = true; nNear++; }
 				}
 				if (nNear == 0) continue;
 				if (nNear == verts.Length)
@@ -326,7 +360,7 @@ namespace TrackPlacer.World
 			s.IndexOf("rail", StringComparison.OrdinalIgnoreCase) >= 0 || s.IndexOf("track", StringComparison.OrdinalIgnoreCase) >= 0
 			|| s.IndexOf("ballast", StringComparison.OrdinalIgnoreCase) >= 0 || s.IndexOf("gravel", StringComparison.OrdinalIgnoreCase) >= 0;
 
-		private static IEnumerable<(Vector2 a, Vector2 b)> SegmentsIn(Dictionary<Vector2Int, List<(Vector2 a, Vector2 b)>> grid, Rect r)
+		private static IEnumerable<Seg> SegmentsIn(Dictionary<Vector2Int, List<Seg>> grid, Rect r)
 		{
 			int x0 = Mathf.FloorToInt(r.xMin / Cell), x1 = Mathf.FloorToInt(r.xMax / Cell);
 			int y0 = Mathf.FloorToInt(r.yMin / Cell), y1 = Mathf.FloorToInt(r.yMax / Cell);
@@ -338,7 +372,7 @@ namespace TrackPlacer.World
 		}
 
 		/// <summary>Wie weit erklären die entfernten Gleise die Ausdehnung des Rechtecks? (0..1, min. aus Breite/Tiefe)</summary>
-		private static float Coverage(Dictionary<Vector2Int, List<(Vector2 a, Vector2 b)>> grid, Rect r)
+		private static float Coverage(Dictionary<Vector2Int, List<Seg>> grid, Rect r)
 		{
 			var e = new Rect(r.xMin - Near, r.yMin - Near, r.width + 2 * Near, r.height + 2 * Near);
 			bool any = false;
@@ -358,7 +392,7 @@ namespace TrackPlacer.World
 			return Mathf.Min(cx, cy);
 		}
 
-		private static bool AnyInside(Dictionary<Vector2Int, List<(Vector2 a, Vector2 b)>> grid, Rect r, float shrink)
+		private static bool AnyInside(Dictionary<Vector2Int, List<Seg>> grid, Rect r, float shrink)
 		{
 			var inner = new Rect(r.xMin + shrink, r.yMin + shrink, Mathf.Max(0f, r.width - 2 * shrink), Mathf.Max(0f, r.height - 2 * shrink));
 			foreach (var (a, b) in SegmentsIn(grid, inner))

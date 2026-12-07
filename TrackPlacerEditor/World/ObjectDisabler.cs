@@ -770,6 +770,8 @@ namespace TrackPlacer.World
 					Timed("Gelände", TerrainShaper.Tick);
 					yield return null;
 					Timed("Brücken", BridgeBuilder.Tick);
+					yield return null;
+					Timed("Streckenschilder", SpeedSignBuilder.Tick);
 					yield return new WaitForSecondsRealtime(2f);
 				}
 			}

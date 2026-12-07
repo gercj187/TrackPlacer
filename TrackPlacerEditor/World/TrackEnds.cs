@@ -11,6 +11,8 @@ namespace TrackPlacer.World
 	{
 		public Vector3 position;
 		public Vector2 outward;
+		/// <summary>Längsneigung am Ende, nach außen gemessen (Anstieg je Meter vom Gleis weg).</summary>
+		public float grade;
 		public bool isStart;
 		public RailTrack? track;      // gebautes Gleis (Vanilla, eigenes oder Weichengleis)
 		public string? placedId;      // eigenes Gleis/Weiche aus der JSON
@@ -75,12 +77,12 @@ namespace TrackPlacer.World
 				if (t.inJunction == null && t.inBranch?.track == null)
 				{
 					BezierPoint p = c[0];
-					Add(new TrackEnd { position = p.position - shift, outward = Flat(p.position - p.globalHandle2), isStart = true, track = t });
+					Add(new TrackEnd { position = p.position - shift, outward = Flat(p.position - p.globalHandle2), grade = Grade(p.position - p.globalHandle2), isStart = true, track = t });
 				}
 				if (t.outJunction == null && t.outBranch?.track == null)
 				{
 					BezierPoint p = c.Last();
-					Add(new TrackEnd { position = p.position - shift, outward = Flat(p.position - p.globalHandle1), isStart = false, track = t });
+					Add(new TrackEnd { position = p.position - shift, outward = Flat(p.position - p.globalHandle1), grade = Grade(p.position - p.globalHandle1), isStart = false, track = t });
 				}
 			}
 
@@ -94,7 +96,7 @@ namespace TrackPlacer.World
 				if (bt.curve == null || bt.curve.pointCount < 2) continue;
 				BezierPoint p = b.first ? bt.curve[0] : bt.curve.Last();
 				Vector3 outward = b.first ? p.position - p.globalHandle2 : p.position - p.globalHandle1;
-				Add(new TrackEnd { position = p.position - shift, outward = Flat(outward), isStart = b.first, track = bt, junction = j });
+				Add(new TrackEnd { position = p.position - shift, outward = Flat(outward), grade = Grade(outward), isStart = b.first, track = bt, junction = j });
 			}
 
 			// 2) Eigene Gleise (Daten aus der JSON, Verbindungsstatus aus dem gebauten Gleis falls vorhanden)
@@ -109,8 +111,8 @@ namespace TrackPlacer.World
 				bool startFree = built == null ? !OtherEndNear(pt.id, first.position) : (built.inBranch?.track == null && built.inJunction == null);
 				bool endFree = built == null ? !OtherEndNear(pt.id, last.position) : (built.outBranch?.track == null && built.outJunction == null);
 
-				if (startFree) Add(new TrackEnd { position = first.position, outward = Flat(-first.handle2), isStart = true, track = built, placedId = pt.id });
-				if (endFree) Add(new TrackEnd { position = last.position, outward = Flat(last.handle2), isStart = false, track = built, placedId = pt.id });
+				if (startFree) Add(new TrackEnd { position = first.position, outward = Flat(-first.handle2), grade = Grade(-first.handle2), isStart = true, track = built, placedId = pt.id });
+				if (endFree) Add(new TrackEnd { position = last.position, outward = Flat(last.handle2), grade = Grade(last.handle2), isStart = false, track = built, placedId = pt.id });
 			}
 
 			// 3) Eigene Weichen: Anfang (in) und die Enden von Durchgangs- und Abzweiggleis
@@ -119,7 +121,7 @@ namespace TrackPlacer.World
 				if (!JunctionBuilder.Built.TryGetValue(ps.id, out BuiltSwitch sw) || sw.junction == null) continue;
 				if (sw.junction.inBranch?.track == null)
 				{
-					var e = JunctionBuilder.JunctionInEnd(sw.junction, ps.Position, ps.yaw);
+					var e = JunctionBuilder.JunctionInEnd(sw.junction, ps.Position, ps.yaw, ps.grade);
 					e.placedId = ps.id;
 					e.track = sw.through;
 					Add(e);
@@ -131,7 +133,7 @@ namespace TrackPlacer.World
 					if ((farIsStart ? t.inBranch?.track : t.outBranch?.track) != null) continue;
 					BezierPoint p = farIsStart ? t.curve[0] : t.curve.Last();
 					Vector3 outward = farIsStart ? p.position - p.globalHandle2 : p.position - p.globalHandle1;
-					Add(new TrackEnd { position = p.position - shift, outward = Flat(outward), isStart = farIsStart, track = t, placedId = ps.id });
+					Add(new TrackEnd { position = p.position - shift, outward = Flat(outward), grade = Grade(outward), isStart = farIsStart, track = t, placedId = ps.id });
 				}
 			}
 		}
@@ -158,6 +160,13 @@ namespace TrackPlacer.World
 				if ((PlacedTrack.ToVec(pt.anchors[pt.anchors.Count - 1].p) - pos).sqrMagnitude < tol2) return true;
 			}
 			return false;
+		}
+
+		/// <summary>Anstieg je Meter waagerecht entlang v (0 bei senkrechtem/leerem Vektor).</summary>
+		internal static float Grade(Vector3 v)
+		{
+			float h = new Vector2(v.x, v.z).magnitude;
+			return h > 1e-4f ? Mathf.Clamp(v.y / h, -1f, 1f) : 0f;
 		}
 
 		private static Vector2 Flat(Vector3 v)
