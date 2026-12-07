@@ -280,8 +280,8 @@ namespace TrackPlacer.Radio
 					var v = FindVariant(sw.prefab);
 					if (v != null)
 					{
-						pts.AddRange(ArcBuilder.Sample(v.Transform(v.through, sw.Position, sw.yaw), 1f));
-						pts.AddRange(ArcBuilder.Sample(v.Transform(v.diverge, sw.Position, sw.yaw), 1f));
+						pts.AddRange(ArcBuilder.Sample(v.Transform(v.through, sw.Position, sw.yaw, sw.grade), 1f));
+						pts.AddRange(ArcBuilder.Sample(v.Transform(v.diverge, sw.Position, sw.yaw, sw.grade), 1f));
 					}
 					else pts.Add(sw.Position);
 					s_samples[sw.id] = pts;
@@ -450,8 +450,8 @@ namespace TrackPlacer.Radio
 					var v = sw != null ? FindVariant(sw.prefab) : null;
 					if (sw != null && v != null)
 					{
-						Highlight.SetAnchors(v.Transform(v.through, sw.Position, sw.yaw));
-						Highlight2.SetAnchors(v.Transform(v.diverge, sw.Position, sw.yaw));
+						Highlight.SetAnchors(v.Transform(v.through, sw.Position, sw.yaw, sw.grade));
+						Highlight2.SetAnchors(v.Transform(v.diverge, sw.Position, sw.yaw, sw.grade));
 					}
 					break;
 				case TargetKind.Vanilla:
@@ -499,12 +499,12 @@ namespace TrackPlacer.Radio
 
 		// ---------- Weichen-Vorschau ----------
 
-		public static void ShowSwitch(SwitchVariant v, Vector3 origin, float yaw, bool snapped)
+		public static void ShowSwitch(SwitchVariant v, Vector3 origin, float yaw, bool snapped, float grade = 0f)
 		{
 			Edit.SetColor(snapped ? ColorSnap : ColorEdit);
 			Edit2.SetColor(snapped ? ColorSnap : ColorEdit);
-			Edit.SetAnchors(v.Transform(v.through, origin, yaw));
-			Edit2.SetAnchors(v.Transform(v.diverge, origin, yaw));
+			Edit.SetAnchors(v.Transform(v.through, origin, yaw, grade));
+			Edit2.SetAnchors(v.Transform(v.diverge, origin, yaw, grade));
 		}
 
 		public static void ClearSwitch()

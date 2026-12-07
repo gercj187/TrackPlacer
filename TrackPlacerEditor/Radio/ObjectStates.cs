@@ -62,6 +62,9 @@ namespace TrackPlacer.Radio
 			return Tr.T($"{ObjectDisabler.Label(go)}\nEbene {level + 1}/{chain.Count} (Mausrad)\nKlick = deaktivieren", $"{ObjectDisabler.Label(go)}\nLevel {level + 1}/{chain.Count} (wheel)\nClick = disable");
 		}
 
+		/// <summary>Streckenschild des Spiels (DV.Signs.SignHover am Trigger).</summary>
+		private static bool IsSign(Collider c) => c.GetComponent("SignHover") != null;
+
 		private GameObject? Current => chain != null && chain.Count > 0 ? chain[Mathf.Clamp(level, 0, chain.Count - 1)] : null;
 
 		public override AStateBehaviour OnUpdate(CommsRadioUtility utility)
@@ -73,11 +76,14 @@ namespace TrackPlacer.Radio
 			// Nächster echter Treffer (ohne eigenes Funkgerät/Spieler und ohne Fahrzeuge)
 			Transform? hit = null;
 			float hitDist = max;
-			var hits = Physics.RaycastAll(ray, max, ~0, QueryTriggerInteraction.Ignore);
+			// Trigger mit abfragen: Streckenschilder (Geschwindigkeit, Weiche voraus …) haben nur einen Trigger-Collider
+			// (SignAnchor mit SignHover). Andere Trigger (Zonen, Bereiche) werden übersprungen.
+			var hits = Physics.RaycastAll(ray, max, ~0, QueryTriggerInteraction.Collide);
 			System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 			foreach (var h in hits)
 			{
 				if (h.transform.IsChildOf(origin.root)) continue;
+				if (h.collider.isTrigger && !IsSign(h.collider)) continue;
 				if (h.collider.GetComponentInParent<TrainCar>() != null) continue;
 				hit = h.transform;
 				hitDist = h.distance;

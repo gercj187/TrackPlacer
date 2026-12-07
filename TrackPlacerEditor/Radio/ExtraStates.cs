@@ -16,10 +16,12 @@ namespace TrackPlacer.Radio
 		{
 			dist = Main.Settings.maxDistance;
 			var ray = new Ray(origin.position, origin.forward);
-			var hits = Physics.RaycastAll(ray, dist, ~0, QueryTriggerInteraction.Ignore);
+			// Trigger mit abfragen: Streckenschilder des Spiels haben nur einen Trigger-Collider (SignAnchor/SignHover)
+			var hits = Physics.RaycastAll(ray, dist, ~0, QueryTriggerInteraction.Collide);
 			System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 			foreach (var h in hits)
 			{
+				if (h.collider.isTrigger && h.collider.GetComponent("SignHover") == null) continue;
 				if (h.transform.IsChildOf(origin.root)) continue;
 				if (h.collider.GetComponentInParent<TrainCar>() != null) continue;
 				dist = h.distance;

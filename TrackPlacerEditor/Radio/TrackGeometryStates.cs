@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CommsRadioAPI;
@@ -87,10 +88,17 @@ namespace TrackPlacer.Radio
 		/// derselben Lage, demselben Gleistyp und derselben Bahnhofs-ID ersetzt; danach normale Bearbeitung.
 		/// Das Ersetzen bleibt auch bei VERWERFEN bestehen (das Gleis behält dann einfach seine Form).
 		/// </summary>
-		public static AStateBehaviour StartVanilla(RailTrack v)
+		/// <summary>Originalgleis umwandeln und Geometrie bearbeiten. Bei Fehler null + Grund (bleibt im Menü sichtbar).</summary>
+		public static AStateBehaviour? TryStartVanilla(RailTrack v, out string? error)
 		{
-			string? error = ConvertVanilla(v, out var placed);
-			return error != null || placed == null ? new TrackChangePickState(null, error ?? "?") : Start(placed);
+			error = ConvertVanilla(v, out var placed);
+			if (error == null && placed == null) error = "?";
+			if (error != null)
+			{
+				Main.Log($"Geometrie für Originalgleis '{v.name}' nicht möglich: {error.Replace("\n", " ")}");
+				return null;
+			}
+			return Start(placed!);
 		}
 
 		/// <summary>Originalgleis durch ein eigenes Gleis gleicher Lage/Typ/ID ersetzen. Liefert eine Fehlermeldung oder null.</summary>
@@ -145,8 +153,15 @@ namespace TrackPlacer.Radio
 				placed.subYard = F("subYardId") ?? "";
 				placed.number = F("orderNumber") ?? "";
 				placed.trackType = F("trackType") ?? "";
-				if (placed.yardId == "" || placed.trackType == "")
-					return Tr.T("Bahnhofs-ID nicht lesbar", "Station ID not readable");
+				// Nur echte Bahnhofs-IDs übernehmen. IDs anderer Mods (z. B. DoubleTrack: „DOUBLETRACK-SIDING5D“) gehören
+				// zu keinem Bahnhof – das Gleis wird dann ohne ID umgewandelt statt die Umwandlung zu verweigern.
+				bool realStation = placed.yardId != "" && StationLink.ByYard(placed.yardId) != null;
+				if (!realStation || placed.trackType == "")
+				{
+					if (realStation) Main.Log($"Originalgleis '{v.name}': Bahnhofs-ID {logic.ID} unvollständig – wird ohne ID umgewandelt.");
+					else Main.Log($"Originalgleis '{v.name}': ID {logic.ID} gehört zu keinem Bahnhof – wird ohne ID umgewandelt.");
+					placed.yardId = placed.subYard = placed.number = placed.trackType = "";
+				}
 			}
 
 			string name = v.name;
@@ -573,36 +588,82 @@ namespace TrackPlacer.Radio
 			if (next is not ParallelState) PlacerSession.ClearEdit();
 		}
 	}
-	/// <summary>Erdreich ans Gleis anpassen: an/aus, Planum-Breite, Böschungsbreite.</summary>
+	/// <summary>Was „Erdreich anpassen“ bearbeitet: eigenes Gleis, Spielgleis, eigene Weiche oder Spielweiche.</summary>
+	internal sealed class TerrainTarget
+	{
+		public Func<(bool on, float width, float slope, float max)> Get = () => (false, 3.5f, 10f, 8f);
+		public Action<bool, float, float, float> Set = (a, b, c, d) => { };
+		public Func<AStateBehaviour> Back = () => PlacerMenu.Return();
+		public string Title = Tr.T("Erdreich anpassen", "Adapt ground");
+		/// <summary>Zustände, bei deren Betreten die Markierung stehen bleibt.</summary>
+		public Func<AStateBehaviour?, bool> KeepHighlight = n => false;
+
+		private static void Done() { LayoutStore.SaveQuiet(); TerrainShaper.MarkDirty(); }
+
+		public static TerrainTarget ForTrack(TrackRef r) => new TerrainTarget
+		{
+			Get = () =>
+			{
+				if (r.own != null) return (r.own.terrain, r.own.terrainWidth, r.own.terrainSlope, r.own.terrainMaxHeight);
+				var e = VanillaTrackEditor.Find(r.vanilla);
+				return e != null ? (e.terrain, e.terrainWidth, e.terrainSlope, e.terrainMaxHeight) : (false, 3.5f, 10f, 8f);
+			},
+			Set = (on, width, slope, max) =>
+			{
+				if (r.own != null) { r.own.terrain = on; r.own.terrainWidth = width; r.own.terrainSlope = slope; r.own.terrainMaxHeight = max; }
+				else if (r.vanilla != null)
+				{
+					var e = VanillaTrackEditor.GetOrCreate(r.vanilla);
+					e.terrain = on; e.terrainWidth = width; e.terrainSlope = slope; e.terrainMaxHeight = max;
+				}
+				Done();
+			},
+			Back = () => new TrackEditState(r, Mathf.Max(0, TrackEditState.IndexOf(r, "ERDREICH"))),
+			KeepHighlight = n => n is TrackEditState,
+		};
+
+		public static TerrainTarget ForSwitch(PlacedSwitch s) => new TerrainTarget
+		{
+			Title = Tr.T("Erdreich (Weiche)", "Ground (switch)"),
+			Get = () => (s.terrain, s.terrainWidth, s.terrainSlope, s.terrainMaxHeight),
+			Set = (on, width, slope, max) => { s.terrain = on; s.terrainWidth = width; s.terrainSlope = slope; s.terrainMaxHeight = max; Done(); },
+			Back = () => new SwitchChangeState(s, SwitchChangeState.IndexOf("ERDREICH")),
+			KeepHighlight = n => n is SwitchChangeState,
+		};
+
+		public static TerrainTarget ForVanillaSwitch(VanillaSwitchEditor.Info w) => new TerrainTarget
+		{
+			Title = Tr.T("Erdreich (Spielweiche)", "Ground (game switch)"),
+			Get = () =>
+			{
+				var e = VanillaSwitchEditor.Find(w);
+				return e != null ? (e.terrain, e.terrainWidth, e.terrainSlope, e.terrainMaxHeight) : (false, 3.5f, 10f, 8f);
+			},
+			Set = (on, width, slope, max) =>
+			{
+				var e = VanillaSwitchEditor.GetOrCreate(w);
+				e.terrain = on; e.terrainWidth = width; e.terrainSlope = slope; e.terrainMaxHeight = max;
+				VanillaSwitchEditor.CleanUp(e);
+				Done();
+			},
+			Back = () => new VanillaSwitchChangeState(w, VanillaSwitchChangeState.IndexOf("ERDREICH")),
+			KeepHighlight = n => n is VanillaSwitchChangeState,
+		};
+	}
+
+	/// <summary>Erdreich anpassen (Gleis oder Weiche): an/aus, Planum-Breite, Böschungsbreite, max. Auftrag/Abtrag.</summary>
 	internal sealed class TerrainEditState : AStateBehaviour
 	{
 		private static readonly string[] Options = { "TOGGLE", "PLANUM", "BÖSCHUNG", "MAX. HÖHE", "FERTIG" };
-		private static readonly float[] Heights = { 2f, 4f, 8f, 12f, 20f };
+		/// <summary>Höchster Damm/Einschnitt. Letzte Stufe = unbegrenzt (gespeichert als 10 000 m, JSON kennt kein ∞).</summary>
+		private static readonly float[] Heights = { 2f, 4f, 8f, 12f, 20f, 30f, 50f, 75f, 100f, Unlimited };
+		public const float Unlimited = 10000f;
 		private static readonly float[] Widths = { 2.5f, 3.5f, 5f, 7f, 10f, 15f };
 		private static readonly float[] Slopes = { 5f, 10f, 15f, 20f };
-		private readonly TrackRef target;
+		private readonly TerrainTarget target;
 		private readonly int sel;
 
 		public static bool IsOn(TrackRef r) => r.own != null ? r.own.terrain : VanillaTrackEditor.Find(r.vanilla)?.terrain == true;
-
-		private static (bool on, float width, float slope, float max) Get(TrackRef r)
-		{
-			if (r.own != null) return (r.own.terrain, r.own.terrainWidth, r.own.terrainSlope, r.own.terrainMaxHeight);
-			var e = VanillaTrackEditor.Find(r.vanilla);
-			return e != null ? (e.terrain, e.terrainWidth, e.terrainSlope, e.terrainMaxHeight) : (false, 3.5f, 10f, 8f);
-		}
-
-		private static void Set(TrackRef r, bool on, float width, float slope, float max)
-		{
-			if (r.own != null) { r.own.terrain = on; r.own.terrainWidth = width; r.own.terrainSlope = slope; r.own.terrainMaxHeight = max; }
-			else if (r.vanilla != null)
-			{
-				var e = VanillaTrackEditor.GetOrCreate(r.vanilla);
-				e.terrain = on; e.terrainWidth = width; e.terrainSlope = slope; e.terrainMaxHeight = max;
-			}
-			LayoutStore.SaveQuiet();
-			TerrainShaper.MarkDirty();
-		}
 
 		private static float Next(float[] steps, float cur)
 		{
@@ -610,8 +671,10 @@ namespace TrackPlacer.Radio
 			return steps[0];
 		}
 
-		public TerrainEditState(TrackRef target, int sel) : base(new CommsRadioState(
-			titleText: Tr.T("Erdreich anpassen", "Adapt ground"),
+		public TerrainEditState(TrackRef target, int sel) : this(TerrainTarget.ForTrack(target), sel) { }
+
+		public TerrainEditState(TerrainTarget target, int sel) : base(new CommsRadioState(
+			titleText: target.Title,
 			contentText: Describe(target),
 			actionText: Tr.Act(Label(target, sel)),
 			buttonBehaviour: ButtonBehaviourType.Override))
@@ -619,36 +682,38 @@ namespace TrackPlacer.Radio
 			this.target = target; this.sel = sel;
 		}
 
-		private static string Label(TrackRef r, int sel) => Options[sel] switch
+		private static string Label(TerrainTarget t, int sel) => Options[sel] switch
 		{
-			"TOGGLE" => Get(r).on ? "ORIGINAL" : "ANPASSEN",
+			"TOGGLE" => t.Get().on ? "ORIGINAL" : "ANPASSEN",
 			"PLANUM" => "PLANUM",
 			"BÖSCHUNG" => "BÖSCHUNG",
 			"MAX. HÖHE" => "MAX. HÖHE",
 			_ => "FERTIG",
 		};
 
-		private static string Describe(TrackRef r)
+		public static string MaxLabel(float max) => max >= 1000f ? Tr.T("unbegrenzt", "unlimited") : Tr.T($"max. {Fmt.M(max, 0)} m", $"max. {Fmt.M(max, 0)} m");
+
+		private static string Describe(TerrainTarget t)
 		{
-			var (on, width, slope, max) = Get(r);
-			return Tr.T($"{(on ? "Angepasst (Damm/Einschnitt)" : "Gelände unverändert")}\nPlanum ±{Fmt.M(width, 1)} m · Böschung {Fmt.M(slope, 0)} m\nmax. {Fmt.M(max, 0)} m auf/ab (darüber: Brücke)",
-				$"{(on ? "Adapted (embankment/cutting)" : "Ground unchanged")}\nFormation ±{Fmt.M(width, 1)} m · slope {Fmt.M(slope, 0)} m\nmax. {Fmt.M(max, 0)} m fill/cut (beyond: bridge)");
+			var (on, width, slope, max) = t.Get();
+			return Tr.T($"{(on ? "Angepasst (Damm/Einschnitt)" : "Gelände unverändert")}\nPlanum ±{Fmt.M(width, 1)} m · Böschung {Fmt.M(slope, 0)} m\nAuf-/Abtrag {MaxLabel(max)}{(max >= 1000f ? "" : " (darüber: Brücke)")}",
+				$"{(on ? "Adapted (embankment/cutting)" : "Ground unchanged")}\nFormation ±{Fmt.M(width, 1)} m · slope {Fmt.M(slope, 0)} m\nFill/cut {MaxLabel(max)}{(max >= 1000f ? "" : " (beyond: bridge)")}");
 		}
 
 		public override AStateBehaviour OnAction(CommsRadioUtility utility, InputAction action)
 		{
 			if (action == InputAction.Up) return new TerrainEditState(target, (sel + Options.Length - 1) % Options.Length);
 			if (action == InputAction.Down) return new TerrainEditState(target, (sel + 1) % Options.Length);
-			var (on, width, slope, max) = Get(target);
+			var (on, width, slope, max) = target.Get();
 			switch (Options[sel])
 			{
-				case "TOGGLE": Set(target, !on, width, slope, max); break;
-				case "PLANUM": Set(target, on, Next(Widths, width), slope, max); break;
-				case "BÖSCHUNG": Set(target, on, width, Next(Slopes, slope), max); break;
-				case "MAX. HÖHE": Set(target, on, width, slope, Next(Heights, max)); break;
+				case "TOGGLE": target.Set(!on, width, slope, max); break;
+				case "PLANUM": target.Set(on, Next(Widths, width), slope, max); break;
+				case "BÖSCHUNG": target.Set(on, width, Next(Slopes, slope), max); break;
+				case "MAX. HÖHE": target.Set(on, width, slope, Next(Heights, max)); break;
 				default:
 					utility.PlaySound(VanillaSoundCommsRadio.Confirm);
-					return new TrackEditState(target, Mathf.Max(0, TrackEditState.IndexOf(target, "ERDREICH")));
+					return target.Back();
 			}
 			utility.PlaySound(VanillaSoundCommsRadio.Confirm);
 			return new TerrainEditState(target, sel);
@@ -656,7 +721,7 @@ namespace TrackPlacer.Radio
 
 		public override void OnLeave(CommsRadioUtility utility, AStateBehaviour? next)
 		{
-			if (next is not TerrainEditState and not TrackEditState) PlacerSession.ShowHighlight(null);
+			if (next is not TerrainEditState && !target.KeepHighlight(next)) PlacerSession.ShowHighlight(null);
 		}
 	}
 
@@ -798,7 +863,7 @@ namespace TrackPlacer.Radio
 			return ok1 && ok2;
 		}
 
-		private static void SetShape(PlacedTrack t, List<Anchor> an)
+		internal static void SetShape(PlacedTrack t, List<Anchor> an)
 		{
 			t.anchors.Clear();
 			foreach (var x in an)
@@ -843,6 +908,7 @@ namespace TrackPlacer.Radio
 			var t = pos.HasValue ? PlacerSession.FindTrackRef(pos.Value) : null;
 			// Schnittpunkt als grünen Cursor zeigen
 			if (t?.own != null && pos.HasValue && TrackSplitter.Nearest(t.own.ToAnchors(), pos.Value, out _, out _, out Vector3 m)) PlacerSession.ShowCursorAt(m, true);
+			else if (t?.vanilla != null && pos.HasValue && NearestOnRail(t.vanilla, pos.Value, out Vector3 mv)) PlacerSession.ShowCursorAt(mv, true);
 			if (t != null && t.Same(target) || t == null && target == null) return this;
 			PlacerSession.HighlightTrackRef(t);
 			return new TrackSplitState(t);
@@ -864,6 +930,22 @@ namespace TrackPlacer.Radio
 			utility.PlaySound(ok ? VanillaSoundCommsRadio.Confirm : VanillaSoundCommsRadio.Warning);
 			PlacerSession.ShowHighlight(null);
 			return new TrackSplitState(null, ok ? Tr.T("Geteilt", "Split") : ConfirmState.Trim(error));
+		}
+
+		/// <summary>Nächster Punkt auf einem Originalgleis (Punkt-Set liegt in statischen Koordinaten).</summary>
+		private static bool NearestOnRail(RailTrack rail, Vector3 at, out Vector3 point)
+		{
+			point = at;
+			var pts = rail.GetKinkedPointSet()?.points;
+			if (pts == null || pts.Length == 0) return false;
+			float best = float.MaxValue;
+			foreach (var p in pts)
+			{
+				Vector3 q = (Vector3)p.position;
+				float d = new Vector2(q.x - at.x, q.z - at.z).sqrMagnitude;
+				if (d < best) { best = d; point = q; }
+			}
+			return true;
 		}
 
 		public override void OnLeave(CommsRadioUtility utility, AStateBehaviour? next)
@@ -977,6 +1059,250 @@ namespace TrackPlacer.Radio
 			}
 			utility.PlaySound(VanillaSoundCommsRadio.Confirm);
 			return new DoubleSetupState(style, cover, sel);
+		}
+	}
+}
+
+namespace TrackPlacer.Radio
+{
+	/// <summary>
+	/// Gleise zusammenfügen: aneinander gesnappte eigene Gleise zu einem Gleis vereinen. Die Geometrie (Lage, Höhen,
+	/// Bögen) jedes Teils bleibt exakt erhalten – die Ankerketten werden nur aneinandergehängt.
+	/// Gleistyp/Textur und Überhöhung kommen vom ersten Gleis; das erste Gleis behält seine ID.
+	/// </summary>
+	internal static class TrackMerger
+	{
+		private const float JoinTolerance = 0.25f;
+
+		private static List<Anchor> Reversed(List<Anchor> an)
+		{
+			var r = new List<Anchor>(an.Count);
+			for (int i = an.Count - 1; i >= 0; i--) r.Add(new Anchor { position = an[i].position, handle1 = an[i].handle2, handle2 = an[i].handle1 });
+			return r;
+		}
+
+		/// <summary>Kette aus den Teilen (in Auswahlreihenfolge). Null + Grund, wenn ein Teil nicht anschließt.</summary>
+		public static List<Anchor>? Chain(List<PlacedTrack> parts, out string error)
+		{
+			error = "";
+			if (parts.Count == 0) { error = "?"; return null; }
+			var chain = new List<Anchor>(parts[0].ToAnchors());
+			for (int k = 1; k < parts.Count; k++)
+			{
+				var next = parts[k].ToAnchors();
+				if (!Attach(chain, next, out error)) return null;
+			}
+			return chain;
+		}
+
+		/// <summary>Hängt next vorne oder hinten an die Kette (gedreht, falls nötig).</summary>
+		public static bool Attach(List<Anchor> chain, List<Anchor> next, out string error)
+		{
+			error = "";
+			if (next.Count < 2) { error = Tr.T("Gleis nicht lesbar", "Track not readable"); return false; }
+			Vector3 cs = chain[0].position, ce = chain[chain.Count - 1].position;
+			Vector3 ns = next[0].position, ne = next[next.Count - 1].position;
+			float d1 = Vector3.Distance(ce, ns), d2 = Vector3.Distance(ce, ne), d3 = Vector3.Distance(cs, ne), d4 = Vector3.Distance(cs, ns);
+			float best = Mathf.Min(Mathf.Min(d1, d2), Mathf.Min(d3, d4));
+			if (best > JoinTolerance) { error = Tr.T("Nicht an das Ende der Kette gesnappt", "Not snapped to an end of the chain"); return false; }
+			if (best == d1 || best == d2)
+			{
+				// hinten anhängen: next muss mit seinem Anfang am Kettenende liegen
+				var n = best == d1 ? next : Reversed(next);
+				var last = chain[chain.Count - 1];
+				last.handle2 = n[0].handle2; // Stoßpunkt: Einlauf vom Kettenende, Auslauf vom neuen Teil
+				chain[chain.Count - 1] = last;
+				for (int i = 1; i < n.Count; i++) chain.Add(n[i]);
+			}
+			else
+			{
+				// vorne anhängen: next muss mit seinem Ende am Kettenanfang liegen
+				var n = best == d3 ? next : Reversed(next);
+				var first = chain[0];
+				first.handle1 = n[n.Count - 1].handle1;
+				chain[0] = first;
+				chain.InsertRange(0, n.GetRange(0, n.Count - 1));
+			}
+			return true;
+		}
+
+		/// <summary>Prüft, ob ein Gleis an die Kette angehängt werden kann (ohne zu ändern).</summary>
+		public static bool CanAttach(List<PlacedTrack> parts, PlacedTrack t, out string error)
+		{
+			error = "";
+			if (parts.Exists(p => p.id == t.id)) { error = Tr.T("Schon in der Auswahl", "Already selected"); return false; }
+			var chain = Chain(parts, out error);
+			if (chain == null) return false;
+			return Attach(chain, t.ToAnchors(), out error);
+		}
+
+		public static bool Merge(List<PlacedTrack> parts, out string error)
+		{
+			error = "";
+			if (parts.Count < 2) { error = Tr.T("Mindestens zwei Gleise wählen", "Select at least two tracks"); return false; }
+			var chain = Chain(parts, out error);
+			if (chain == null) return false;
+
+			// Bahnhofs-IDs: höchstens eine
+			var ids = parts.Where(p => !string.IsNullOrEmpty(p.yardId)).Select(p => $"{p.yardId}-{p.subYard}-{p.number}-{p.trackType}").Distinct().ToList();
+			if (ids.Count > 1) { error = Tr.T("Mehrere verschiedene Gleis-IDs – erst angleichen/löschen", "Several different track IDs – unify/remove first"); return false; }
+			var overlays = parts.Select(p => p.overlay ?? "").Distinct().ToList();
+			if (overlays.Count > 1) { error = Tr.T("Unterschiedliche Abdeckung (z. B. Bahnübergang) – erst angleichen", "Different covers (e.g. crossing) – unify first"); return false; }
+			foreach (var p in parts)
+				if (TrackBuilder.Built.TryGetValue(p.id, out var rt) && rt != null && TrackBuilder.HasVehicles(rt))
+				{ error = Tr.T("Fahrzeug auf einem der Gleise", "Vehicle on one of the tracks"); return false; }
+
+			var main = parts[0];
+			var idPart = parts.FirstOrDefault(p => !string.IsNullOrEmpty(p.yardId));
+			var partIds = new HashSet<string>(parts.Select(p => p.id));
+			var machines = LayoutStore.Layout.machines.Where(x => partIds.Contains(x.trackId)).ToList();
+
+			foreach (var p in parts)
+				if (!TrackBuilder.Remove(p.id, out error)) { PlacerSession.RebuildSaved(); return false; }
+
+			// Gemeinsame Werte: Textur + Überhöhung vom ersten; Gelände/Vegetation, wenn ein Teil es hatte (größte Werte)
+			if (idPart != null && idPart != main)
+			{ main.yardId = idPart.yardId; main.subYard = idPart.subYard; main.number = idPart.number; main.trackType = idPart.trackType; }
+			main.clearVegetation = parts.Any(p => p.clearVegetation);
+			var terr = parts.Where(p => p.terrain).ToList();
+			if (terr.Count > 0)
+			{
+				main.terrain = true;
+				main.terrainWidth = terr.Max(p => p.terrainWidth);
+				main.terrainSlope = terr.Max(p => p.terrainSlope);
+				main.terrainMaxHeight = terr.Max(p => p.terrainMaxHeight);
+			}
+			main.overlayWidth = parts.Max(p => p.overlayWidth);
+			TrackSplitter.SetShape(main, chain);
+			main.bump = 0f; main.handle = 0f;
+			foreach (var p in parts.Skip(1)) LayoutStore.Layout.tracks.Remove(p);
+			LayoutStore.SaveQuiet();
+
+			bool ok = TrackBuilder.Build(main, out string e1);
+			if (ok && !string.IsNullOrEmpty(main.yardId)) StationLink.Apply(main, out _);
+			foreach (var mm in machines) { mm.trackId = main.id; MachineBuilder.Remove(mm.id); MachineBuilder.Build(mm, out _); }
+			if (main.terrain) TerrainShaper.MarkDirty();
+			PlacerSession.RebuildSaved();
+			Main.Log($"{parts.Count} Gleise zu {main.id} zusammengefügt: {main.length:F0} m");
+			error = ok ? "" : e1;
+			return ok;
+		}
+	}
+
+	/// <summary>Gleise zusammenfügen: erstes Gleis wählen, angesnappte weitere hinzufügen, dann anwenden.
+	/// Mausrad = HINZUFÜGEN / ANWENDEN / ABBRECHEN, Klick = ausführen.</summary>
+	internal sealed class TrackMergeState : AStateBehaviour
+	{
+		private static readonly string[] Modes = { "HINZUFÜGEN", "ANWENDEN", "ABBRECHEN" };
+		private readonly List<PlacedTrack> parts;
+		private readonly TrackRef? hover;
+		private readonly int mode;
+
+		public TrackMergeState(List<PlacedTrack>? parts = null, TrackRef? hover = null, int mode = 0, string? message = null) : base(new CommsRadioState(
+			titleText: Tr.T("Gleise zusammenfügen", "Merge tracks"),
+			contentText: (message != null ? message + "\n" : "") + Text(parts ?? new List<PlacedTrack>(), hover, mode),
+			actionText: ActionLabel(mode, hover),
+			buttonBehaviour: ButtonBehaviourType.Override))
+		{
+			this.parts = parts ?? new List<PlacedTrack>();
+			this.hover = hover;
+			this.mode = mode;
+		}
+
+		private static string ActionLabel(int mode, TrackRef? hover) => Modes[mode] switch
+		{
+			"ANWENDEN" => Tr.T("ANWENDEN", "APPLY"),
+			"ABBRECHEN" => Tr.T("ABBRECHEN", "CANCEL"),
+			_ => hover == null ? Tr.T("ZIELEN", "AIM") : Tr.T("HINZUFÜGEN", "ADD"),
+		};
+
+		// Eigene grüne Markierung für die gewählte Kette (neben der normalen Markierung des Ziels)
+		private static TrackPlacer.Preview.TrackPreview? s_chain;
+		private static void ChainPreview(List<Anchor>? chain)
+		{
+			if (chain == null || chain.Count < 2) { if (s_chain != null) s_chain.Clear(); return; }
+			if (s_chain == null) s_chain = TrackPlacer.Preview.TrackPreview.Create("Markierung Kette", PlacerSession.ColorSnap, 0.16f);
+			s_chain.SetAnchors(chain);
+		}
+
+		private static string Text(List<PlacedTrack> parts, TrackRef? hover, int mode)
+		{
+			float len = parts.Sum(p => p.length);
+			string sel = parts.Count == 0 ? Tr.T("Erstes Gleis anzielen", "Aim at the first track")
+				: Tr.T($"{parts.Count} Gleis(e), {Fmt.M(len, 0)} m gewählt", $"{parts.Count} track(s), {Fmt.M(len, 0)} m selected");
+			string h = "";
+			if (Modes[mode] == "HINZUFÜGEN" && hover != null)
+			{
+				if (hover.own != null)
+					h = parts.Count == 0 || TrackMerger.CanAttach(parts, hover.own, out _)
+						? Tr.T($"\nZiel: {Fmt.M(hover.own.length, 0)} m – Klick = hinzufügen", $"\nTarget: {Fmt.M(hover.own.length, 0)} m – click = add")
+						: Tr.T("\nZiel schließt nicht an", "\nTarget does not connect");
+				else h = Tr.T("\nOriginalgleis – wird beim Hinzufügen umgewandelt", "\nOriginal track – converted when added");
+			}
+			return sel + h + Tr.T("\nMausrad = Hinzufügen/Anwenden/Abbrechen", "\nWheel = add/apply/cancel");
+		}
+
+		private void Show()
+		{
+			// Auswahl als Kette markieren, Ziel zusätzlich
+			var chain = parts.Count > 0 ? TrackMerger.Chain(parts, out _) : null;
+			if (hover != null && Modes[mode] == "HINZUFÜGEN") PlacerSession.HighlightTrackRef(hover); else PlacerSession.HighlightTrack(null);
+			ChainPreview(chain);
+		}
+
+		public override void OnEnter(CommsRadioUtility utility, AStateBehaviour? previous) => Show();
+
+		public override AStateBehaviour OnUpdate(CommsRadioUtility utility)
+		{
+			if (Modes[mode] != "HINZUFÜGEN") return this;
+			PlacerSession.UpdateHit(utility.SignalOrigin, allowSnap: false);
+			Vector3? pos = PlacerSession.GroundHit ?? PlacerSession.Hit;
+			var t = pos.HasValue ? PlacerSession.FindTrackRef(pos.Value) : null;
+			if (t != null && t.own != null && parts.Exists(p => p.id == t.own.id)) t = null; // schon gewählt
+			if (t != null && t.Same(hover) || t == null && hover == null) return this;
+			return new TrackMergeState(parts, t, mode);
+		}
+
+		public override AStateBehaviour OnAction(CommsRadioUtility utility, InputAction action)
+		{
+			if (action == InputAction.Up) return new TrackMergeState(parts, null, (mode + Modes.Length - 1) % Modes.Length);
+			if (action == InputAction.Down) return new TrackMergeState(parts, null, (mode + 1) % Modes.Length);
+			switch (Modes[mode])
+			{
+				case "ABBRECHEN":
+					PlacerSession.ShowHighlight(null);
+					utility.PlaySound(VanillaSoundCommsRadio.Cancel);
+					return PlacerMenu.Return();
+				case "ANWENDEN":
+				{
+					bool ok = TrackMerger.Merge(parts, out string err);
+					utility.PlaySound(ok ? VanillaSoundCommsRadio.Confirm : VanillaSoundCommsRadio.Warning);
+					PlacerSession.ShowHighlight(null);
+					return ok ? new TrackMergeState(null, null, 0, Tr.T("Zusammengefügt", "Merged")) : new TrackMergeState(parts, null, 1, ConfirmState.Trim(err));
+				}
+				default:
+				{
+					if (hover == null) { utility.PlaySound(VanillaSoundCommsRadio.Cancel); return this; }
+					PlacedTrack? own = hover.own;
+					if (own == null && hover.vanilla != null)
+					{
+						// Originalgleis erst prüfen (Anschluss), dann umwandeln
+						string? err = TrackEditSession.ConvertVanilla(hover.vanilla, out own);
+						if (err != null || own == null) { utility.PlaySound(VanillaSoundCommsRadio.Warning); return new TrackMergeState(parts, null, 0, err); }
+					}
+					if (own == null) return this;
+					if (parts.Count > 0 && !TrackMerger.CanAttach(parts, own, out string why))
+					{ utility.PlaySound(VanillaSoundCommsRadio.Warning); return new TrackMergeState(parts, null, 0, why); }
+					var list = new List<PlacedTrack>(parts) { own };
+					utility.PlaySound(VanillaSoundCommsRadio.Confirm);
+					return new TrackMergeState(list, null, 0);
+				}
+			}
+		}
+
+		public override void OnLeave(CommsRadioUtility utility, AStateBehaviour? next)
+		{
+			if (next is not TrackMergeState) { PlacerSession.ShowHighlight(null); ChainPreview(null); }
 		}
 	}
 }

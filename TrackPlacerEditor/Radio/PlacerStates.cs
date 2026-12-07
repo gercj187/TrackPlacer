@@ -537,21 +537,24 @@ namespace TrackPlacer.Radio
 		private static float Angle(Vector2 v) => Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg;
 
 		/// <summary>Weichen-Pose (Anfangspunkt + Fahrtrichtung). Eingerastet: das gewählte Weichenende sitzt exakt auf dem Gleisende.</summary>
-		private bool Pose(SwitchVariant v, out Vector3 pos, out float y, out bool snapped)
+		private bool Pose(SwitchVariant v, out Vector3 pos, out float y, out float grade, out bool snapped)
 		{
-			pos = default; y = yaw; snapped = false;
+			pos = default; y = yaw; grade = 0f; snapped = false;
 			if (!PlacerSession.Hit.HasValue) return false;
 			pos = PlacerSession.Hit.Value;
 			if (!PlacerSession.HitSnap.HasValue) return true;
 
 			TrackEnd end = PlacerSession.HitSnap.Value;
 			snapped = true;
+			// Neigung am Gleisende (nach außen): aus dem gebauten Punkt-Set, sonst aus den Handles
+			float endGrade = TrackEnds.OutwardGrade(end) ?? end.grade;
 			// Zwei Weichenanfänge lassen sich nicht direkt verbinden: am Anfang einer anderen Weiche immer einen Ausgang ansetzen
 			int at = attach == 0 && end.IsJunctionIn ? 1 : attach;
 			if (at == 0)
 			{
-				// Weichenanfang ans Gleisende: Fahrtrichtung = vom Gleis weg
+				// Weichenanfang ans Gleisende: Fahrtrichtung = vom Gleis weg, Neigung wie das Gleis an seinem Ende
 				y = Angle(end.outward);
+				grade = Mathf.Clamp(endGrade, -SwitchVariant.MaxGrade, SwitchVariant.MaxGrade);
 				pos = end.position;
 				return true;
 			}
@@ -562,7 +565,9 @@ namespace TrackPlacer.Radio
 			Vector2 dLocal = new Vector2(last.handle2.x, last.handle2.z);
 			if (dLocal.sqrMagnitude < 1e-6f) dLocal = Vector2.up;
 			y = Angle(-end.outward) - Angle(dLocal);
-			pos = end.position - SwitchVariant.YawRotation(y) * last.position;
+			// Ausgang zeigt zum Gleis hin: in Fahrtrichtung der Weiche geht es also mit umgekehrtem Vorzeichen bergauf
+			grade = Mathf.Clamp(-endGrade, -SwitchVariant.MaxGrade, SwitchVariant.MaxGrade);
+			pos = end.position - SwitchVariant.Pose(y, grade) * last.position;
 			return true;
 		}
 
@@ -570,7 +575,7 @@ namespace TrackPlacer.Radio
 		{
 			PlacerSession.UpdateHit(utility.SignalOrigin, allowSnap: true);
 			var v = JunctionBuilder.CurrentVariant;
-			if (v != null && Pose(v, out Vector3 pos, out float y, out bool snapped)) PlacerSession.ShowSwitch(v, pos, y, snapped);
+			if (v != null && Pose(v, out Vector3 pos, out float y, out float g, out bool snapped)) PlacerSession.ShowSwitch(v, pos, y, snapped, g);
 			else PlacerSession.ClearSwitch();
 
 			if (Time.unscaledTime < nextTextUpdate) return this;
@@ -597,13 +602,13 @@ namespace TrackPlacer.Radio
 			}
 
 			var v = JunctionBuilder.CurrentVariant;
-			if (v == null || !Pose(v, out Vector3 pos, out float y, out _))
+			if (v == null || !Pose(v, out Vector3 pos, out float y, out float grade, out _))
 			{
 				utility.PlaySound(VanillaSoundCommsRadio.Cancel);
 				return new SwitchIdleState();
 			}
 
-			var placed = LayoutStore.AddSwitch(v.prefabName, pos, y, JunctionBuilder.PlaceCovered);
+			var placed = LayoutStore.AddSwitch(v.prefabName, pos, y, JunctionBuilder.PlaceCovered, grade);
 			if (JunctionBuilder.Build(placed, out string error))
 			{
 				PlacerSession.RebuildSaved();
